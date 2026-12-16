@@ -5,11 +5,8 @@
   root.HQFreshness = api;
 })(typeof window !== 'undefined' ? window : globalThis, function () {
   'use strict';
-  // Publish time, and the sync time that publish is allowed to be showing.
-  const PUBLISH = [
-    { at: 7 * 60 + 10, need: 6 * 60 + 55, label: '7:10 AM' },
-    { at: 21 * 60 + 10, need: 18 * 60 + 55, label: '9:10 PM' }
-  ];
+  // The site publishes once a day. A later source sync is welcome, not required.
+  const PUBLISH = { at: 7 * 60 + 10, need: 6 * 60 + 55, label: '7:10 AM' };
   // Weekday tasks. An OK from before today's first fire is not today's result.
   const MARKET = {
     'Apex morning scan': 7 * 60 + 12,
@@ -42,24 +39,21 @@
 
   function assess(nowMs, asOfISO) {
     const now = wall(nowMs);
-    const led = wall(Date.parse(asOfISO));
+    const stamp = Date.parse(asOfISO);
+    if (!Number.isFinite(stamp) || stamp > nowMs) {
+      return { missed: true, missedLabel: PUBLISH.label, demote: [] };
+    }
+    const led = wall(stamp);
     const same = now.key === led.key;
     const gap = dayNum(now.key) - dayNum(led.key);
-    let missed = false;
-    let missedLabel = '';
-    if (now.mins < PUBLISH[0].at) {
-      const covered = (gap === 0 && led.mins >= PUBLISH[0].need) || (gap === 1 && led.mins >= PUBLISH[1].need);
-      if (!covered) { missed = true; missedLabel = PUBLISH[1].label; }
-    } else {
-      for (const s of PUBLISH) {
-        if (now.mins < s.at) continue;
-        if (!(same && led.mins >= s.need)) { missed = true; missedLabel = s.label; }
-      }
-    }
+    // Local calendar days make this work across both daylight-saving boundaries.
+    const ageLimit = now.mins < PUBLISH.at ? 1 : 0;
+    const covered = gap < ageLimit || (gap === ageLimit && led.mins >= PUBLISH.need);
+    const missed = !covered || nowMs - stamp > 26 * 3600000;
+    const missedLabel = missed ? PUBLISH.label : '';
     const demote = [];
     const weekday = now.wd !== 'Sat' && now.wd !== 'Sun';
-    const eveningIn = same && led.mins >= PUBLISH[1].need;
-    if (weekday && !eveningIn) {
+    if (weekday) {
       const table = now.wd === 'Mon' ? Object.assign({}, MARKET, MONDAY_ONLY) : MARKET;
       for (const name in table) {
         const fire = table[name];
