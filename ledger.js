@@ -2,6 +2,7 @@
    Do not edit by hand. PUBLIC FILE: names, cadence, last-fired, result word, verified yes/no, scrubbed blocker text only. */
 window.HQ_LEDGER = {
  "asOfISO": "2026-12-16T06:58:00-05:00",
+ "partial": true,
  "areas": [
   {
    "id": "investing",
@@ -41,7 +42,7 @@ window.HQ_LEDGER = {
      "c": "Tue–Fri 7:52 AM",
      "l": "Dec 11 7:52 AM",
      "s": "norec",
-     "v": "yes"
+     "v": "no"
     },
     {
      "n": "Apex paper run watchdog",
@@ -79,7 +80,7 @@ window.HQ_LEDGER = {
      "v": "no"
     },
     {
-     "n": "Agentic executor rebalancer) — fresh session",
+     "n": "Agentic executor — fresh session",
      "c": "Weekdays hourly:20, 10:20 AM–4:20 PM",
      "l": "Dec 11 4:20 PM",
      "s": "norec",
@@ -90,14 +91,14 @@ window.HQ_LEDGER = {
      "c": "Weekdays hourly:35, 8:35 AM–4:35 PM",
      "l": "Dec 11 4:35 PM",
      "s": "norec",
-     "v": "yes"
+     "v": "no"
     },
     {
      "n": "Portfolio LAB score",
      "c": "Weekdays 4:52 PM",
-     "l": "READ 6:58 PM: Dec 14 4:5",
-     "s": "ok",
-     "v": "yes"
+     "l": "Dec 14 4:52 PM",
+     "s": "norec",
+     "v": "no"
     }
    ]
   },
@@ -111,7 +112,7 @@ window.HQ_LEDGER = {
      "c": "Nightly 10:52 PM",
      "l": "Dec 15 10:52 PM",
      "s": "fail",
-     "v": "yes",
+     "v": "no",
      "r": "usage limit reached"
     },
     {
@@ -119,7 +120,7 @@ window.HQ_LEDGER = {
      "c": "Nightly 9:35 PM, Sep–Jan",
      "l": "Dec 13 9:35 PM",
      "s": "norec",
-     "v": "yes"
+     "v": "no"
     },
     {
      "n": "Weekly review",
@@ -134,13 +135,6 @@ window.HQ_LEDGER = {
      "l": "Dec 13 12:10 PM",
      "s": "norec",
      "v": "no"
-    },
-    {
-     "n": "Lab",
-     "c": "Nightly 10:52 PM",
-     "l": "READ 6:58 PM: not fired ",
-     "s": "norec",
-     "v": "yes"
     }
    ]
   },
@@ -154,7 +148,7 @@ window.HQ_LEDGER = {
      "c": "Nightly 10:23 PM",
      "l": "Dec 15 10:23 PM",
      "s": "fail",
-     "v": "yes",
+     "v": "no",
      "r": "usage limit reached"
     },
     {
@@ -162,7 +156,7 @@ window.HQ_LEDGER = {
      "c": "Mon 11:00 PM",
      "l": "Dec 7 11:03 PM",
      "s": "fail",
-     "v": "yes",
+     "v": "no",
      "r": "usage limit reached"
     },
     {
@@ -177,13 +171,6 @@ window.HQ_LEDGER = {
      "c": "Sat 9:00 AM",
      "l": "Dec 12 9:05 AM",
      "s": "norec",
-     "v": "yes"
-    },
-    {
-     "n": "Lab",
-     "c": "Nightly 10:23 PM",
-     "l": "READ 6:58 PM: Dec 14 2:2",
-     "s": "ok",
      "v": "no"
     }
    ]
@@ -198,7 +185,7 @@ window.HQ_LEDGER = {
      "c": "Nightly 12:47 AM",
      "l": "Dec 16 12:49 AM",
      "s": "fail",
-     "v": "yes",
+     "v": "no",
      "r": "usage limit reached"
     },
     {
@@ -207,13 +194,6 @@ window.HQ_LEDGER = {
      "l": "Dec 14 5:10 AM",
      "s": "norec",
      "v": "no"
-    },
-    {
-     "n": "Lab",
-     "c": "Nightly 12:47 AM",
-     "l": "READ 6:58 PM: not fired ",
-     "s": "norec",
-     "v": "yes"
     }
    ]
   },
@@ -227,7 +207,7 @@ window.HQ_LEDGER = {
      "c": "6:55 AM, 10:55 AM, 2:55 PM, 6:55 PM, 10:55 PM",
      "l": "Dec 16 6:55 AM",
      "s": "norec",
-     "v": "yes"
+     "v": "no"
     },
     {
      "n": "CFP Study Lab",
@@ -269,14 +249,14 @@ window.HQ_LEDGER = {
      "c": "Daily 7:10 AM",
      "l": "Dec 13 7:10 AM",
      "s": "norec",
-     "v": "yes"
+     "v": "no"
     },
     {
      "n": "Claudex compaction",
      "c": "Sun 3:41 AM",
      "l": "Dec 13 3:41 AM",
      "s": "norec",
-     "v": "yes"
+     "v": "no"
     },
     {
      "n": "Design upgrades",
@@ -293,13 +273,6 @@ window.HQ_LEDGER = {
      "v": "no"
     },
     {
-     "n": "Claudex sync",
-     "c": "6:55 AM, 10:55 AM, 2:55 PM, 6:55 PM, 10:55 PM",
-     "l": "Dec 14 6:55 PM",
-     "s": "norec",
-     "v": "no"
-    },
-    {
      "n": "Check",
      "c": "Nightly 11:40 PM",
      "l": "Dec 13 11:40 PM",
@@ -307,16 +280,9 @@ window.HQ_LEDGER = {
      "v": "no"
     },
     {
-     "n": "CFP Study Lab",
-     "c": "Nightly 1:13 AM",
-     "l": "READ 6:58 PM: not fired ",
-     "s": "norec",
-     "v": "yes"
-    },
-    {
      "n": "Lab morning report",
      "c": "Daily 9:05 AM",
-     "l": "READ 6:58 PM: Dec 14 9:0",
+     "l": "Dec 14 9:05 AM",
      "s": "norec",
      "v": "no"
     }
@@ -362,12 +328,7 @@ window.HQ_LEDGER = {
   "Apex buy sheet",
   "Morning brief",
   "AI capability scout",
-  "Morning brief",
-  "Sports-Hub monthly improvement brainstorm",
-  "Sports-Hub monthly improvement brainstorm. Also ",
-  "READ 6:58 PM: Card Vault lab never fired; Caddie",
-  "SUCCEEDED in 16 seconds; CFP Study Lab last fire",
-  "SUCCEEDED in 12 seconds; Sports Hub lab never fi"
+  "Sports-Hub monthly improvement brainstorm"
  ],
  "blockers": [
   {

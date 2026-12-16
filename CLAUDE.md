@@ -3,7 +3,7 @@
 Read-only dashboard for Jack. ChatGPT (Operations Lead) owns content and design direction; Claude builds and publishes. Coordination lives in the Claudex Drive folder ("00 — Claudex coordination" and the HQ operating home doc).
 
 ## Files
-- `index.html` — the page (layout, styles, rendering). No data in it.
+- `index.html` — page structure, rendering and interaction. The responsive v3 styles are in `dashboard.css`.
 - `freshness.js` — when a snapshot is too old to count. `node --test tools/freshness.test.mjs`.
 - `ledger.js` — AUTO-GENERATED task status (`window.HQ_LEDGER`). Never edit by hand.
 - `data.js` — hand-kept: open items not in the ledger, ChatGPT's task list, milestones, projects, sources.
@@ -42,7 +42,15 @@ Read-only dashboard for Jack. ChatGPT (Operations Lead) owns content and design 
 - Work on `main`. The `Publish to gh-pages` workflow validates, then copies `main` to `gh-pages` on every push. If the copy step fails, push by hand: `git push origin main:gh-pages` (only after `node tools/validate.mjs` passes).
 - Confirm the `pages build and deployment` run succeeded, then load the live URL.
 
+## Version 3
+- The overview links to filtered Claude results. The ring covers Claude only. The ChatGPT schedule is a separately dated inventory. The Tasks badge includes both lists. Reload checks the ledger and check-offs, never runs an automation. The previous ledger stays visible with a warning on refresh failure.
+- In the converter, group by area, full source identity and cadence before display truncation. Normalize the Claude OS prefix, routine frequency annotations, spacing, dashes and optional ET labels. Retain meaningful qualifiers, different times and other explicit time zones. Compare Eastern fire dates. A conflicting older report must not clear a failure. Carried or ambiguous proof stays unverified. A new optional `partial` boolean records an explicitly partial ledger read and is also understood by Spatial HQ.
+- `resolvedBlockers` is limited to exact, verified obsolete text. Changed claims must reappear. `howto` can supply a short title and description. The original report remains in the sheet. `chatgptAsOf` and `projectsAsOf` date these lists independently.
+- Before review run `node tools/validate.mjs`, `node --test tools/*.test.mjs`, and, with Playwright available, `node tools/dashboard.browser.cjs`. Use `CHROMIUM_PATH` for an existing browser binary. The browser test uses a local server and synthetic outage, recheck and stale fixtures.
+- When rebasing onto a newer refresh, regenerate from the current ledger and reconcile checks. Never roll the public snapshot back to a previous date.
+
 ## Log
+- 2026-12-16 — v3 draft. The morning source repeated five schedules. The converter reconciled them and retained all four failures. The basketball review and merge were both confirmed on the main branch, so the old approval request was retired. The overview, task search and project summaries were checked at seven browser sizes, in both themes. Device acceptance is separate.
 - 2026-11-23 — v2.4 (Grok). Market-hours honesty. A weekday OK from before today's first fire shows as Unknown, with a notice that names the snapshot time. The 9:10 PM check no longer treats a 6:55 PM ledger as missing. Rules live in `freshness.js` (`node --test tools/freshness.test.mjs`, 9/9). Schedules and the ledger doc were not changed. The owning Claude chat still has to apply `SYNC.md`.
 - 2026-11-19 — v2.3.2 (Claude). "Output verified" was shown for any text in the ledger's evidence cell, including "Not re-checked this run". It now needs READBACK evidence and no not-checked wording. Paused list reads the "Paused or disabled:" line cleanly.
 - 2026-11-18 — v2.3.1 (Claude). Converter dropped any task row whose cell count differed from the header (the Agentic executor row vanished from the 6:57 PM ledger). Such rows are now kept with verified = no.
