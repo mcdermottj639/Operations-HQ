@@ -1,71 +1,183 @@
-/* Operations HQ hand-kept data: open items, ChatGPT tasks, milestones, projects, sources.
-   Task status lives in ledger.js, which the twice-daily refresh rewrites.
-   PUBLIC PAGE: no account numbers (not even last four), balances, order or PR ids,
-   buyer details, task prompts or private task output. Names, cadence, last-fired
-   date and a status word only. Every fact must trace to a Claudex doc.
-   status: ok = scheduler recorded success · norec = Unknown (no result read or stored) · fail = last recorded result failed ·
-           new = has not run yet · sched = scheduled, run status not visible here */
+/* Operations HQ. This file holds dated project notes and recurring schedules.
+   Generated ledger.js owns Claude run history. Generated checks.js owns verification.
+   Public copy only. Keep account details, private reports and task prompts out.
+   Dates below stay fixed until their sources are reviewed again. */
 window.HQ_DATA = {
-  projectsAsOf: 'Nov 17 (CBB source correction; task ledger pending morning refresh)',
+  projectsAsOf: 'Dec 16, 2026',
+  chatgptAsOf: 'Dec 16, 2026',
   D: 'https://docs.google.com/document/d/',
 
-  // Hand-kept open items. Blockers from the Claude ledger are added automatically (ledger.js).
-  // key: stable id, required for anything waiting on Jack (it is what a check-off is stored under).
-  // verify: 'ack' = Jack's check-off is final (only he can judge it). {test, github, branch, doc} =
-  //   the twice-daily refresh checks it and records the result in checks.js. Ledger blockers verify
-  //   themselves: a later ledger either still lists them or it does not.
-  // who: jack | claude | chatgpt | third. hideWhenLedgerAfter: item clears itself once a
-  // ledger refresh newer than that time has been published.
+  // Hand-kept actions need a stable key. An 'ack' check is final on this device.
+  // For verifiable actions use {test, github, branch, doc} so the refresh can check them.
   needs: [
-    {key:'cbb', verify:{test:'Resolved when the CBB model\'s merge commit is reachable from main, or the Sports Hub handoff says Jack shipped or parked it. Branch existence alone does not mean unmerged; verify main ancestry.', github:'mcdermottj639/Sports-Hub', branch:'feature/cbb-model', doc:'1Ayh9Sfaff1hXQ2aVK4vreLPpdrHqoZSHebPrJLk79lo'}, who:'jack', title:'Sports Hub CBB model', desc:'Merged into main in v390 on Nov 17; no publishing approval needed.', chip:'Waiting on you · approve or park', icon:'basket', steps:['Tell Claude "ship the CBB model" to merge and publish it.','Or tell Claude "park CBB" and this item is removed.'], why:'Built and tested on a review branch on Nov 14. It was held back because publishing needs your explicit OK.', doc:'1Ayh9Sfaff1hXQ2aVK4vreLPpdrHqoZSHebPrJLk79lo'},
-    {key:'hq-duo', verify:'ack', who:'jack', title:'Check this site on your Duo', desc:'Folded, open and propped. Screenshot anything cramped.', chip:'Waiting on you · 2 min', icon:'half', steps:['Open this site with the Duo folded, then open.','Prop it half-folded and turn Mid-fold on.','Screenshot anything cramped or cut off and send it to Claude.','If it all looks right, tell Claude "HQ looks good on the Duo".'], why:'It has only been tested in a desktop browser at Duo sizes.', doc:'1oyJS2uyoBF8-TET3fLxU-hvlke9U805GXNhFjMb4k8Q'},
-    {who:'claude', title:'First automatic ledger refresh', desc:'Sync runs 6:55 AM Nov 17. This page picks it up at 7:10 AM.', chip:'Waiting on Claude', icon:'activity', steps:[], why:'Nothing for you to do. This item clears itself once the first automatic refresh lands.', doc:'1-0NeNlO_XS-1eriou-Vb_-AhOkSfS-fiy6MThMTb_2s', hideWhenLedgerAfter:'2026-11-17T06:00:00-05:00'}
+    {
+      key:'hq-duo', verify:'ack', who:'jack', title:'Check Operations HQ on your Duo',
+      desc:'Try the folded, open and propped layouts.', chip:'Device check', icon:'half',
+      steps:['Open Overview with the phone folded, then unfold it.', 'Prop the phone halfway open and turn on Mid-fold.', 'Check the top controls and bottom tabs. Mark this done if they fit, or capture a screenshot of any overlap.'],
+      why:'Browser previews cannot confirm where your phone puts the crease and status icons.',
+      doc:'1oyJS2uyoBF8-TET3fLxU-hvlke9U805GXNhFjMb4k8Q'
+    }
   ],
 
-  // What-to-do notes for blockers that arrive from the ledger, matched by a word in the blocker text
+  // Dec 16. GitHub ancestry verified both the reviewed code and its merge on main.
+  // Ignore only this exact carried claim. A new CBB decision must still surface.
+  resolvedBlockers: [
+    "Sports Hub: the CBB model review branch (8bf65ea) waits on Jack's explicit approval to publish (Sports Hub handoff, carried)"
+  ],
+
+  // Match the specific ledger records, never a whole app. Keep the original text in full.
   howto: [
-    {match:'draftkings', steps:['The blocked refresh is a ChatGPT task, so the reconnect happens in ChatGPT.','In your Operations HQ chat, say "reconnect DraftKings" and sign in when it asks.','It clears here after the next ledger refresh shows it fixed.'], doc:'1Ayh9Sfaff1hXQ2aVK4vreLPpdrHqoZSHebPrJLk79lo'},
-    {match:'jarvis', steps:[], why:'Nothing for you to do. Claude checks the first channel post after the 8:45 AM relay.'}
+    {
+      match:'the card vault lab, the sports hub lab and the caddie hq lab nightly runs all failed with usage limit reached',
+      title:'Three app labs hit a usage limit', desc:'Card Vault, Sports Hub and Caddie HQ missed a run.',
+      steps:['Check whether the next scheduled runs finished.', 'If a lab still has no report, flag that app for review before requesting a retry.']
+    },
+    {
+      match:'card vault offer relay last result failed, usage limit reached (dec 7',
+      title:'Check the Card Vault offer relay', desc:'The last failure shown is from Dec 7.',
+      steps:['Check the latest relay result in the task ledger.', 'If the result is still missing, request confirmation before relying on delivery.']
+    },
+    {
+      match:'cfp study lab: main c7503f2 (v2.120.1, merged per public api, carried)',
+      title:'Try CFP search on your Duo', desc:'Optional check of pasted questions.',
+      steps:['Paste a study question into search.', 'Check the match and confirm it appears in saved questions.']
+    },
+    {
+      match:'golf: (v299 mown fairway stripes) was open per the github public api at the 7:02 am read (head ed11f4d, carried)',
+      title:'Review the fairway stripes', desc:'The Caddie HQ review changed since this note.',
+      steps:['Ask for the latest 3D course preview and test results.', 'Decide whether to keep the change in review or approve the current version.']
+    },
+    {
+      match:'improvement plans for the card vault, caddie hq, sports hub and family survivor labs wait on jack',
+      title:'Check the app lab priorities', desc:'An earlier note asks for improvement plans.',
+      steps:['Check the current handoff for each app before repeating a plan.', 'For any missing plan, name the screen and the improvement you want.']
+    },
+    {
+      match:'the apex buy sheet, the apex targets copy and the apex entry trigger show disabled',
+      title:'Review paused Apex tasks', desc:'Check which schedules should stay off.',
+      steps:['Compare the reported tasks with your current alert plan.', 'Flag any unexpected change for review. This dashboard cannot restart a task.']
+    }
   ],
 
-  // ChatGPT scheduled tasks (its own Nov 16 inventory). days: Mon..Sun
+  // Recurring schedules checked Dec 16 in ChatGPT. All times ET, days Monday–Sunday.
+  // Fixed-date pilots and reminders are outside this list. Run results are unavailable here.
   chatgpt: [
-    {n:'Market & Trading Lab', sub:'Research and strategy learning', days:[1,0,1,0,0,1,0], time:'7:00 PM'},
-    {n:'Business check writer', sub:'Portfolio business data', days:[1,0,0,0,0,0,0], time:'8:45 AM'},
-    {n:'Card pricing & Buy Radar', sub:'Research only; Claude publishes', days:[0,1,0,0,1,0,0], time:'7:00 PM'},
-    {n:'Duo, Caddie & Sports Workshop', sub:'Separate scoped workstreams', days:[0,0,1,0,0,1,0], time:'8:00 AM'},
-    {n:'Weekly finances update', sub:'Private summary', days:[0,0,0,0,0,1,0], time:'8:00 AM'}
+    {n:'SEC fundamentals publisher', sub:'Mon–Sat', days:[1,1,1,1,1,1,0], time:'4:55 AM'},
+    {n:'Improve Analyze Lab', sub:'Daily from Dec 17', days:[1,1,1,1,1,1,1], time:'6:00 AM'},
+    {n:'Business check writer', sub:'Mondays', days:[1,0,0,0,0,0,0], time:'8:45 AM'},
+    {n:'Optimize Portfolio Dashboard', sub:'Daily', days:[1,1,1,1,1,1,1], time:'10:00 AM'},
+    {n:'Improve Sports Hub', sub:'Daily from Dec 17', days:[1,1,1,1,1,1,1], time:'10:30 AM'},
+    {n:'Upgrade Card Vault', sub:'Daily', days:[1,1,1,1,1,1,1], time:'11:15 AM'},
+    {n:'CFP saved-question review', sub:'Fridays from Dec 18', days:[0,0,0,0,1,0,0], time:'5:00 PM'},
+    {n:'Market & Trading Lab', sub:'Mon, Wed, Sat', days:[1,0,1,0,0,1,0], time:'7:00 PM'},
+    {n:'Card pricing & Buy Radar', sub:'Tue, Fri', days:[0,1,0,0,1,0,0], time:'7:00 PM'},
+    {n:'GOLF+ Putting tournaments', sub:'Daily', days:[1,1,1,1,1,1,1], time:'10:00 PM'},
+    {n:'Weekly finances update', sub:'Saturdays', days:[0,0,0,0,0,1,0], time:'8:00 AM'}
   ],
-  chatgptPaused: ['Caddie HQ Course Expansion','Sports Hub AI Workshop','Card Buy Radar','Claudex coordination check','Covered Call Ideas','Jarvis shutdown watch','Sports Hub evidence refresh','Robinhood refresh check','Hurdstradamus feedback reminder'],
+  chatgptPaused: [
+    'Duo fixes, Caddie & Sports Workshop (Dec 16)',
+    'Caddie HQ Course Expansion (Nov 16 only)', 'Sports Hub AI Workshop (Nov 16 only)',
+    'Card Buy Radar (Nov 16 only)', 'Claudex coordination check (Nov 16 only)',
+    'Covered Call Ideas (Nov 16 only)', 'Jarvis shutdown watch (Nov 16 only)',
+    'Sports Hub evidence refresh (Nov 16 only)', 'Robinhood refresh check (Nov 16 only)',
+    'Hurdstradamus feedback reminder (Nov 16 only)'
+  ],
 
   milestones: [
-    {title:'Operations HQ site live', note:'Built by Claude · reviewed by ChatGPT'},
-    {title:'Claude task ledger created', note:'Rewritten 6:55 AM + 6:55 PM daily; checked 5×/day'},
-    {title:'Portfolio v246 live', note:'Apex paper decision view · post-merge CI passed Nov 17'},
-    {title:'Buy Radar: one writer', note:'Claude publishes · ChatGPT researches Tue/Fri'},
-    {title:'Sports Hub Duo check accepted', note:'v389 · on your phone'}
+    {title:'Operations HQ refreshed', note:'Dec 16 · The morning ledger covered part of the schedule.'},
+    {title:'Caddie HQ widget feed opened', note:'Dec 16 · Phone setup still needs a check.'},
+    {title:'Spatial HQ enlarged the market controls', note:'Dec 16 · Version 2.3.9 deployed to Pages.'},
+    {title:'Card Vault added a photo gallery', note:'Dec 16 · Compare inventory from saved views.'},
+    {title:'Sports Hub added a matchup pane', note:'Dec 16 · Scores and details share the open screen.'},
+    {title:'Portfolio opens on Overview', note:'Dec 16 · Actions stays a separate choice.'}
   ],
 
   projects: [
-    {id:'portfolio',name:'Portfolio & Apex',icon:'chart',style:'lime',state:'inprogress',status:'v246 live',badge:'blue',summary:'Apex paper validation and production safeguards remain separate.',verified:'v246 (paper decision view) passed post-merge CI incl. the published-site check. v2.9 is paper only; no graded cohorts yet. Physical Duo not checked.',next:'Verify prospective paper cohorts and live task evidence without altering trade authorizations.',doc:'1tRDoWPVmd8HhEV7-rqPoqG1cYe7Yp9lAXAasEMos5xw'},
-    {id:'sports',name:'Sports Hub',icon:'basket',style:'teal',state:'verified',status:'CBB merged v390',badge:'teal',summary:'v389 device acceptance; v390 CBB merged. DraftKings refresh still blocked.',verified:'GitHub CI and Pages jobs passed; device acceptance recorded by Claude Nov 16. CBB model was merged into main in v390 on Nov 17 (commit 913cf4c). Live Pages verification remains separate.',next:'Restore DraftKings connector; independently verify v390 live deployment.',doc:'1Ayh9Sfaff1hXQ2aVK4vreLPpdrHqoZSHebPrJLk79lo'},
-    {id:'ebay',name:'Card Vault / eBay',icon:'card',style:'orange',state:'inprogress',status:'Single owner',badge:'blue',summary:'Claude owns canonical Buy Radar publishing; ChatGPT researches.',verified:'ChatGPT Tue/Fri task set to research only and read back. Claude confirmed its Saturday task is the only Buy Radar publisher. Last published Card Vault UX reported as v72 in the handoff.',next:'Preserve separate comparison / owner event feeds.',doc:'1Qpg8aLmv-BR1tKX554_JXNegompKGVeRunsJsXxzNSo'},
-    {id:'golf',name:'Caddie HQ',icon:'golf',style:'lime',state:'verified',status:'Web verified',badge:'teal',summary:'v293 public deployment and saved club data documented.',verified:'Handoff reports v293 public asset parity; physical device and real GPS remain separate tests.',next:'Continue source-backed course onboarding; do not guess mapping coverage.',doc:'10TzWts8Im5hGWAcYKpHSUhuiOwJYrUii2g2TLiZtShc'},
-    {id:'league',name:'League History',icon:'book',style:'teal',state:'inprogress',status:'Design review',badge:'blue',summary:'Historical statistics and storylines being organized.',verified:'Handoff reports v146 deployed as of Nov 12. Phone acceptance not independently verified.',next:'Organize expanded regular-season statistics and layout without assuming new features are already shipped.',doc:'1hrjOhVlah-K8fPezpPfp4seSCIUJfAXP-XXLD9ljyRk'},
-    {id:'survivor',name:'Family Survivor',icon:'checks',style:'teal',state:'verified',status:'Deployed v93',badge:'teal',summary:'Roster shelf migration and original pick history preserved.',verified:'Handoff reports v93 live, 62 suites / 1,778 checks passing at Nov 10.',next:'No unapproved roster/schema changes.',doc:'1wFtICdP9iNZRKY_IN53MoHyxHurdd_3gj-g6QmmlJiQ'},
-    {id:'cfp',name:'CFP Study Lab',icon:'book',style:'orange',state:'hold',status:'No new claim',badge:'gray',summary:'Previous guided study release documented.',verified:'Handoff reports v2.113.0 source and Pages verified in October; no new activity inferred.',next:'Only begin new work on explicit request.',doc:'1WblUV8msgtOKysVg7SFZAjLIXJObKurv1EaJEEkzW0U'},
-    {id:'warroom',name:'Warroom',icon:'folder',style:'orange',state:'hold',status:'Unverified',badge:'gray',summary:'Repository identified; current role and deployment unverified.',verified:'Handoff confirms repository identity only.',next:'Confirm whether active before adding it to running operations.',doc:'1RNP97jsvO4pC44uSbUHi8YzTkSqZtALDAV176j4wd-Q'}
+    {
+      id:'spatial', name:'Spatial HQ', icon:'half', style:'teal', state:'inprogress', status:'Quest check', badge:'blue',
+      summary:'Larger type and controls on the market wall.',
+      verified:'The Dec 16 Pages deployment includes version 2.3.9. Screen stability still needs a headset check.',
+      next:'On Quest 3, start in Investments. Check for blinking when you point at a stock, then test room changes and saved layouts.',
+      doc:'1UzDnCYdfewDrW94IsQerpXogbk6QaHho6lElgtYtJ-s'
+    },
+    {
+      id:'operations', name:'Operations HQ', icon:'activity', style:'orange', state:'inprogress', status:'Partial read', badge:'blue',
+      summary:'The Dec 16 morning check carried older results.',
+      verified:'The 6:58 AM ET ledger read nine enabled entries, including four one-time reminders. It reused earlier records for the rest.',
+      next:'Check Tasks for each recorded result. Look for a full read in the next ledger update.',
+      doc:'1-0NeNlO_XS-1eriou-Vb_-AhOkSfS-fiy6MThMTb_2s'
+    },
+    {
+      id:'portfolio', name:'Portfolio & Apex', icon:'chart', style:'lime', state:'inprogress', status:'Refresh checks', badge:'blue',
+      summary:'Overview opens first. Feed checks continue.',
+      verified:'The Dec 16 handoff confirms the Overview release. The team is checking Apex, Agentic and SEC updates separately.',
+      next:'Compare each feed timestamp with its expected update before relying on the dashboard.',
+      doc:'1tRDoWPVmd8HhEV7-rqPoqG1cYe7Yp9lAXAasEMos5xw'
+    },
+    {
+      id:'sports', name:'Sports Hub', icon:'basket', style:'teal', state:'inprogress', status:'Widget check', badge:'blue',
+      summary:'The picks feed did not load at the last check.',
+      verified:'The college basketball model is in the main app code. The Dec 16 handoff reports a missing widget file at 7:23 AM ET.',
+      next:'Confirm the picks file loads and has current data before checking the phone widget.',
+      doc:'1Ayh9Sfaff1hXQ2aVK4vreLPpdrHqoZSHebPrJLk79lo'
+    },
+    {
+      id:'ebay', name:'Card Vault / eBay', icon:'card', style:'orange', state:'inprogress', status:'Widget check', badge:'blue',
+      summary:'The gallery shipped. The widget feed needs a check.',
+      verified:'The Dec 16 handoff confirms the v77 gallery and comparison view. At 7:23 AM ET the widget file returned a missing-page error.',
+      next:'Verify the published widget file before testing the Home Screen view.',
+      doc:'1Qpg8aLmv-BR1tKX554_JXNegompKGVeRunsJsXxzNSo'
+    },
+    {
+      id:'golf', name:'Caddie HQ', icon:'golf', style:'lime', state:'verified', status:'Feed verified', badge:'teal',
+      summary:'The widget feed loaded at the published address.',
+      verified:'The Dec 16 handoff confirms the summary loaded at 7:23 AM ET using a capital G in Golf.',
+      next:'Check that the installed widget shows the same summary on the phone.',
+      doc:'10TzWts8Im5hGWAcYKpHSUhuiOwJYrUii2g2TLiZtShc'
+    },
+    {
+      id:'cfp', name:'CFP Study Lab', icon:'book', style:'orange', state:'verified', status:'Deployed', badge:'teal',
+      summary:'The v2.120.4 deployment passed on retry.',
+      verified:'GitHub Pages completed the Dec 15 deployment. Device search and saved-question sync need separate checks.',
+      next:'Try a pasted question and look for it in saved questions.',
+      doc:'1WblUV8msgtOKysVg7SFZAjLIXJObKurv1EaJEEkzW0U'
+    },
+    {
+      id:'survivor', name:'Family Survivor', icon:'checks', style:'teal', state:'verified', status:'Deployed', badge:'teal',
+      summary:'The share card names every standout winner.',
+      verified:'Version 95 passed the regression checks and Pages deployment on Dec 9.',
+      next:'Check line wrapping on a share card with several winners.',
+      doc:'1wFtICdP9iNZRKY_IN53MoHyxHurdd_3gj-g6QmmlJiQ'
+    },
+    {
+      id:'league', name:'League History', icon:'book', style:'teal', state:'verified', status:'Deployed', badge:'teal',
+      summary:'The latest grading update passed its checks.',
+      verified:'The Nov 22 release updated player matching. GitHub checks and Pages deployment passed.',
+      next:'Check a shared last name against the recorded result.',
+      doc:'1hrjOhVlah-K8fPezpPfp4seSCIUJfAXP-XXLD9ljyRk'
+    },
+    {
+      id:'warroom', name:'Warroom', icon:'folder', style:'orange', state:'hold', status:'Unverified', badge:'gray',
+      summary:'The handoff identifies the repository only.',
+      verified:'The October handoff has no deployment or active project record.',
+      next:'Confirm whether the app is in use before counting it as active.',
+      doc:'1RNP97jsvO4pC44uSbUHi8YzTkSqZtALDAV176j4wd-Q'
+    }
   ],
 
   sources: [
-    ['Claudex coordination','Cross-assistant rules and OPS-IDs','1oyJS2uyoBF8-TET3fLxU-hvlke9U805GXNhFjMb4k8Q'],
-    ['Claude task ledger','Every Claude task, rewritten twice a day','1-0NeNlO_XS-1eriou-Vb_-AhOkSfS-fiy6MThMTb_2s'],
-    ['HQ operating home','Roadmap, authority, briefing format','1LdBhgSe5HLvNji-F6aWlMFwW6o8JM0peaXnR3Cp40q8'],
-    ['Claude integration audit','Full task inventory, gaps, lifecycle','13ndXp8KyFfrsUJmiPSgQUsq-k6QiYY1951BmxS8iiUQ'],
-    ['Portfolio handoff','Apex, Agentic and release gates','1tRDoWPVmd8HhEV7-rqPoqG1cYe7Yp9lAXAasEMos5xw'],
-    ['Sports Hub handoff','Duo pilot, CBB branch, deploy evidence','1Ayh9Sfaff1hXQ2aVK4vreLPpdrHqoZSHebPrJLk79lo'],
-    ['Card Vault / eBay handoff','Buy Radar ownership, comparison scope','1Qpg8aLmv-BR1tKX554_JXNegompKGVeRunsJsXxzNSo'],
-    ['Caddie HQ handoff','Course catalog, swing history, deploys','10TzWts8Im5hGWAcYKpHSUhuiOwJYrUii2g2TLiZtShc'],
-    ['League History handoff','Current release, upcoming analysis','1hrjOhVlah-K8fPezpPfp4seSCIUJfAXP-XXLD9ljyRk']
+    ['Claudex coordination','Shared decisions and ownership','1oyJS2uyoBF8-TET3fLxU-hvlke9U805GXNhFjMb4k8Q'],
+    ['Claude task ledger','Run records, coverage and blockers','1-0NeNlO_XS-1eriou-Vb_-AhOkSfS-fiy6MThMTb_2s'],
+    ['HQ operating home','Original operating plan','1LdBhgSe5HLvNji-F6aWlMFwW6o8JM0peaXnR3Cp40q8'],
+    ['Claude integration audit','November task inventory and gaps','13ndXp8KyFfrsUJmiPSgQUsq-k6QiYY1951BmxS8iiUQ'],
+    ['Spatial HQ handoff','Quest rooms and headset checks','1UzDnCYdfewDrW94IsQerpXogbk6QaHho6lElgtYtJ-s'],
+    ['Portfolio handoff','Apex, Agentic and feed health','1tRDoWPVmd8HhEV7-rqPoqG1cYe7Yp9lAXAasEMos5xw'],
+    ['Sports Hub handoff','Scores, matchup views and widget','1Ayh9Sfaff1hXQ2aVK4vreLPpdrHqoZSHebPrJLk79lo'],
+    ['Card Vault / eBay handoff','Inventory, pricing and widget','1Qpg8aLmv-BR1tKX554_JXNegompKGVeRunsJsXxzNSo'],
+    ['Caddie HQ handoff','Golf releases and widget','10TzWts8Im5hGWAcYKpHSUhuiOwJYrUii2g2TLiZtShc'],
+    ['CFP Study Lab handoff','Question search and study tools','1WblUV8msgtOKysVg7SFZAjLIXJObKurv1EaJEEkzW0U'],
+    ['Family Survivor handoff','Standings and share cards','1wFtICdP9iNZRKY_IN53MoHyxHurdd_3gj-g6QmmlJiQ'],
+    ['League History handoff','Results and grading','1hrjOhVlah-K8fPezpPfp4seSCIUJfAXP-XXLD9ljyRk'],
+    ['Warroom handoff','Repository record','1RNP97jsvO4pC44uSbUHi8YzTkSqZtALDAV176j4wd-Q']
   ]
 };

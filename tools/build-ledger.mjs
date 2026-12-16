@@ -20,6 +20,47 @@ const scrub = s => clean(s)
   .replace(/\s+([,.;:])/g, '$1').replace(/\s{2,}/g, ' ').trim();
 const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 
+// Ledger and task times are Eastern wall times. Reject invalid dates instead
+// of letting JS roll them into a different month or across the DST gap.
+const am = text.match(/Ledger as of:?\**\s*(\d{4})-(\d{2})-(\d{2})\s+(\d{1,2}):(\d{2})\s*([AP]M)?\b/i);
+if (!am) { console.error('REFUSED: no "Ledger as of: YYYY-MM-DD HH:MM" line found.'); process.exit(1); }
+const [, Y, M, Dd, h0, mi, ap] = am;
+function wallHour(h, suffix) {
+  if (!suffix) return +h < 24 ? +h : NaN;
+  return +h >= 1 && +h <= 12 ? (+h % 12) + (/p/i.test(suffix) ? 12 : 0) : NaN;
+}
+const stamp = `${Y}-${M}-${Dd}T${String(wallHour(h0, ap)).padStart(2, '0')}:${mi}:00`;
+const eastern = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit',
+  hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+});
+function easternISO(local) {
+  return ['-04:00', '-05:00'].map(off => local + off).find(iso => {
+    if (!Number.isFinite(Date.parse(iso))) return false;
+    const p = Object.fromEntries(eastern.formatToParts(new Date(iso)).map(t => [t.type, t.value]));
+    return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:00` === local;
+  });
+}
+const asOfISO = easternISO(stamp);
+if (!asOfISO) { console.error('REFUSED: invalid Eastern ledger time.'); process.exit(1); }
+const partial = /How this refresh was made:\s*PARTIAL\b/i.test(clean(text));
+const months = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+function fireTime(last) {
+  // Only consume a leading timestamp. A creation time or next run in a note
+  // is never evidence of a fire. Compare like-for-like Eastern wall minutes.
+  const match = last.match(/^([a-z]{3}) (\d{1,2}),? (\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)?\b/i);
+  if (!match) return null;
+  const [, mo, day, hh, mm, suffix] = match;
+  const month = months.indexOf(cap(mo.toLowerCase()));
+  const hour = wallHour(hh, suffix);
+  if (month < 0 || !Number.isFinite(hour) || +mm > 59) return null;
+  const year = +Y - (month === 11 && +M === 1 ? 1 : 0);
+  const pad = n => String(n).padStart(2, '0');
+  const iso = easternISO(`${year}-${pad(month + 1)}-${pad(day)}T${pad(hour)}:${mm}:00`);
+  if (!iso || Date.parse(iso) > Date.parse(asOfISO)) return null;
+  return { time: Date.parse(iso), label: `${months[month]} ${+day} ${hour % 12 || 12}:${mm} ${hour >= 12 ? 'PM' : 'AM'}` };
+}
+
 // ---- tables
 // Drive exports the doc's tables either as markdown ("| A | B |") or as plain "A | B" lines; accept both.
 const rows = text.split(/\r?\n/).filter(l => /^\s*\|/.test(l) || /\S \| \S/.test(l) || /\S \|\s*$/.test(l)).map(l => l.trim().replace(/^\||\|$/g, '').split('|').map(clean));
@@ -54,42 +95,69 @@ const ORDER = ['investing', 'sports', 'cards', 'golf', 'apps', 'delivery'];
 const areas = Object.fromEntries(AREAS.map(([id, name, icon]) => [id, { id, name, icon, tasks: [] }]));
 const paused = [];
 const niceName = raw => {
-  let n = scrub(raw).replace(/^Claude OS\s*[·•-]\s*/i, '').replace(/\s*\([^)]*\)/g, '').replace(/\s+[·•]\s*$/, '').trim();
-  return n;
+  return scrub(raw.replace(/\s*\([^)]*\)/g, '')).replace(/^Claude OS\s*[·•-]\s*/i, '').replace(/\s+[·•]\s*$/, '').trim();
 };
+const observations = new Map();
 for (const r of taskRows) {
   const raw = r[iN]; if (!raw) continue;
   let n = niceName(raw); if (!n) continue;
   const [id, aname] = AREAS.find(a => a[3].test(raw));
   if (n.toLowerCase().startsWith(aname.toLowerCase() + ' ')) n = cap(n.slice(aname.length + 1));
   const en = (r[iE] || 'yes').toLowerCase();
-  if (/^(no|paused|off)/.test(en)) { paused.push(n); continue; }
+  if (/^(no|paused|off)/.test(en)) { if (!paused.includes(n)) paused.push(n); continue; }
   const lastRaw = scrub(r[iL]), stRaw = (r[iS] || '').toUpperCase(), blk = iB >= 0 ? scrub(r[iB]) : '';
   if (/^one-(shot|off)/i.test(clean(r[iC])) || /^one-(shot|off)/i.test(raw)) continue; // not a recurring task
   // Three separate facts, never merged: l = last fired, s = recorded execution result, v = output verified.
   // s: ok only when the ledger records SUCCEEDED for a run it read. A row the refresh did not re-read
   // ("carried") is Unknown (norec), except that a carried FAILED stays fail until a success is recorded.
-  const carried = /CARRIED|NOT RE-?READ/.test(stRaw);
+  // Older scheduler excerpts can appear at the bottom of a partial sync
+  // without the word "carried". A bare READ time does not date that read.
+  const readPrefix = /^READ \d{1,2}:\d{2}(?: [AP]M)?(?: ET)?:\s*/i;
+  const carried = /\bcarried\b|not re-?read/i.test(lastRaw + ' ' + stRaw) || (partial && readPrefix.test(lastRaw));
+  const fired = fireTime(lastRaw.replace(readPrefix, ''));
   const failed = /FAIL|ERROR|TIMED|CANCEL/.test(stRaw);
-  const notFired = !lastRaw || /^(—|-|not yet|never)$/i.test(lastRaw);
+  const notFired = /^(not yet|not fired yet|never(?: fired)?)$/i.test(lastRaw)
+    || (/^(—|-)?$/.test(lastRaw) && /first run/i.test(blk));
   let l, s;
   if (failed) s = 'fail';
-  else if (/first run/i.test(blk) && (notFired || carried)) s = 'new';
   else if (carried) s = 'norec';
   else if (notFired) s = 'new';
-  else s = /SUCCE/.test(stRaw) ? 'ok' : 'norec';
+  else s = fired && /^SUCCEEDED\b/.test(stRaw) ? 'ok' : 'norec';
   if (s === 'new') { const m = blk.match(/first run ([A-Z][a-z]{2} \d{1,2})/i); l = m ? 'First run ' + m[1] : 'Not yet'; }
-  else l = (notFired || /^carried/i.test(lastRaw)) ? 'Unknown' : lastRaw.replace(/\s*\([^)]*\)?/g, '').trim().slice(0, 24);
+  else l = fired?.label || 'Unknown';
   const vRaw = iV >= 0 ? clean(r[iV]) : '';
-  // Verified only when the ledger cites checkable evidence (READBACK) and does not say it was not checked.
-  const v = /READBACK/i.test(vRaw) && !/not (re-?)?(checked|verified)|nothing can confirm/i.test(vRaw.replace(/state not verified/gi, '')) ? 'yes' : 'no';
+  // A repo read can confirm that a job produced nothing, or describe an
+  // unrelated commit. Neither verifies this run's output.
+  const uncertain = /\b(?:carried|partial|unverified|unknown|unrelated|unchanged|no|not|nothing|cannot|couldn't|didn't)\b/i;
+  const proof = /\bREADBACK\b/i.test(vRaw) && /\b(?:output|published|verified|confirmed|report|deployed|checked|passed)\b/i.test(vRaw);
+  const v = !carried && fired && proof && !uncertain.test(vRaw) ? 'yes' : 'no';
   const rm = failed && clean(r[iS]).match(/(?:FAILED|ERROR)[,:]?\s*([a-z][a-z ]{3,38})/);
   const row = { n: n.slice(0, 48), c: cap(scrub(r[iC])).slice(0, 48), l, s, v };
   if (rm) row.r = scrub(rm[1]).slice(0, 40);
-  areas[id].tasks.push(row);
+  // Match full source identities before display truncation and redaction.
+  // Only the rows, never the matching keys, can reach the public file.
+  const key = JSON.stringify([id, raw.replace(/^Claude OS\s*[·•-]\s*/i, '').toLowerCase(), r[iC].toLowerCase()]);
+  if (!observations.has(key)) observations.set(key, []);
+  observations.get(key).push({ id, row, time: fired?.time, carried });
+}
+
+// Several versions of one schedule may coexist in a partial ledger. A
+// failure without a date is never cleared by guessing the order of rows.
+for (const group of observations.values()) {
+  group.sort((a, b) => (b.time ?? -1) - (a.time ?? -1));
+  const failure = group.find(x => x.row.s === 'fail' && x.time == null)
+    || group.find(x => x.row.s === 'fail');
+  const unresolved = failure && (failure.time == null ||
+    !group.some(x => x.row.s === 'ok' && x.time > failure.time));
+  const selected = unresolved ? failure : group[0];
+  const peers = group.filter(x => x.time === selected.time || (x.time == null && !x.carried));
+  const chosen = { ...selected.row };
+  if (!unresolved && peers.some(x => x.row.s !== chosen.s)) chosen.s = 'norec';
+  if (peers.some(x => x.row.v === 'no')) chosen.v = 'no';
+  areas[selected.id].tasks.push(chosen);
 }
 const pm = text.match(/^[ \t]*\**Paused(?: or disabled)?:\**[ \t]*(.+)$/im); // the line that starts with it, not a mention inside another sentence
-if (pm) for (const p of clean(pm[1]).split(/\.\s+Not in the scheduler read/i)[0].replace(/\s*\([^)]*\)/g, '').replace(/\.$/, '').split(/,\s*/)) { const n = niceName(p); if (n && !paused.includes(n)) paused.push(n.slice(0, 48)); }
+if (pm) for (const p of clean(pm[1]).split(/\.\s+/)[0].replace(/\s*\([^)]*\)/g, '').replace(/\.$/, '').split(/,\s*/)) { const n = niceName(p); if (n && !paused.includes(n)) paused.push(n.slice(0, 48)); }
 
 const blockers = [];
 if (blkHdr) {
@@ -102,16 +170,7 @@ if (blkHdr) {
     blockers.push({ who, text: t.slice(0, 170), hint: hint ? scrub(hint).slice(0, 40) : '' });
   }
 }
-const am = text.match(/Ledger as of:?\**\s*(\d{4})-(\d{2})-(\d{2})\s+(\d{1,2}):(\d{2})\s*([AP]M)?/i);
-if (!am) { console.error('REFUSED: no "Ledger as of: YYYY-MM-DD HH:MM" line found.'); process.exit(1); }
-const [, Y, M, Dd, h0, mi, ap] = am;
-const h = String(ap ? (+h0 % 12) + (/p/i.test(ap) ? 12 : 0) : +h0);
-// US Eastern offset for that date (EST -05:00 / EDT -04:00), computed, not assumed
-const probe = new Date(Date.UTC(+Y, +M - 1, +Dd, 17));
-const offH = 17 - Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hour12: false }).format(probe));
-const asOfISO = `${Y}-${M}-${Dd}T${h.padStart(2, '0')}:${mi}:00-0${offH}:00`;
-
-const ledger = { asOfISO, areas: ORDER.map(id => areas[id]).filter(a => a.tasks.length), paused, blockers };
+const ledger = { asOfISO, partial, areas: ORDER.map(id => areas[id]).filter(a => a.tasks.length), paused, blockers };
 const total = ledger.areas.reduce((n, a) => n + a.tasks.length, 0);
 const js = `/* AUTO-GENERATED by tools/build-ledger.mjs from the Claudex doc "Operations HQ — Claude task ledger".
    Do not edit by hand. PUBLIC FILE: names, cadence, last-fired, result word, verified yes/no, scrubbed blocker text only. */

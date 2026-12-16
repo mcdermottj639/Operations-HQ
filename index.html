@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html class="light" lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#0e1217">
+<meta name="theme-color" content="#f3f6fb">
 <meta name="color-scheme" content="dark light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -166,9 +166,11 @@ details.group{border-top:1px solid var(--line);scroll-margin-top:calc(var(--topb
 @media(max-width:339px){#tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .areas .area:last-child:nth-child(odd){grid-column:1/-1}
 </style>
+<link rel="stylesheet" href="dashboard.css?v=3">
 </head>
 <body>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></symbol>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-8h6v8"/></symbol>
 <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
 <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></symbol>
@@ -192,10 +194,10 @@ details.group{border-top:1px solid var(--line);scroll-margin-top:calc(var(--topb
 
 <div class="app">
 <aside class="sidebar" aria-label="Main navigation">
- <div class="brand"><div class="mark">O/H</div><div><div class="brand-name">Operations HQ</div><div class="brand-sub">Command center</div></div></div>
+ <div class="brand"><div class="mark"><svg class="icon"><use href="#i-activity"/></svg></div><div><div class="brand-name">Operations HQ</div><div class="brand-sub">Workspace · v3</div></div></div>
  <div class="nav-label">Workspace</div>
  <button class="nav-item" data-view="overview" aria-current="page"><svg class="icon"><use href="#i-home"/></svg><span>Overview</span></button>
- <button class="nav-item" data-view="projects"><svg class="icon"><use href="#i-grid"/></svg><span>Projects</span><span class="count">8</span></button>
+ <button class="nav-item" data-view="projects"><svg class="icon"><use href="#i-grid"/></svg><span>Projects</span><span class="count" id="count-projects"></span></button>
  <button class="nav-item" data-view="automations"><svg class="icon"><use href="#i-activity"/></svg><span>Tasks</span><span class="count" id="count-tasks"></span></button>
  <button class="nav-item" data-view="decisions"><svg class="icon"><use href="#i-checks"/></svg><span>Decisions</span></button>
  <div class="nav-label" style="margin-top:12px">Reference</div>
@@ -222,38 +224,42 @@ details.group{border-top:1px solid var(--line);scroll-margin-top:calc(var(--topb
 
  <!-- OVERVIEW -->
  <section class="view active" id="view-overview" aria-label="Overview">
-  <div class="page-head"><p class="eyebrow" data-asof>Loading status…</p><h1>Operations overview</h1></div>
+  <div class="page-head overview-head">
+   <div><h1>Operations HQ</h1><p class="sub" data-asof>Loading task status…</p></div>
+   <button id="reload" class="button" aria-label="Refresh task status"><svg class="icon"><use href="#i-refresh"/></svg><span>Refresh</span></button>
+  </div>
+  <div id="refresh-note" role="status"></div>
   <div id="stale"></div>
-  <div class="stats" id="tiles"></div>
-  <section class="panel" style="margin-bottom:14px"><div class="panel-pad">
-   <div class="panel-head"><h2>Last-run health</h2><button class="link" data-view="automations">All tasks <svg class="icon sm"><use href="#i-chev"/></svg></button></div>
-   <div id="health"></div>
-  </div></section>
-  <div class="columns"><div class="stack">
-   <section class="panel"><div class="panel-pad">
-    <div class="panel-head"><h2>Needs you</h2><span class="pill amber" id="needs-count"></span></div>
-    <div id="needs-jack"></div>
-    <div id="needs-done"></div>
-   </div></section>
-   <section class="panel"><div class="panel-pad">
-    <div class="panel-head"><h2>In motion</h2><span class="pill gray">Not on you</span></div>
-    <div id="needs-other"></div>
-   </div></section>
-   <section class="panel"><div class="panel-pad">
-    <div class="panel-head"><h2>What's running</h2><span class="pill gray" id="running-count"></span></div>
-    <div class="areas" id="areas"></div>
-   </div></section>
-  </div><div class="stack">
-   <section class="panel"><div class="panel-pad">
-    <div class="panel-head"><h2>Project watch</h2><button class="link" data-view="projects">All 8 <svg class="icon sm"><use href="#i-chev"/></svg></button></div>
-    <div id="project-watch"></div>
-   </div></section>
-  </div></div>
+  <div id="tiles" aria-label="Operations summary"></div>
+  <div class="columns board">
+   <div class="stack">
+    <section class="panel" id="inbox" tabindex="-1"><div class="panel-pad">
+     <div class="panel-head"><h2>Needs you</h2><span class="pill amber" id="needs-count"></span></div>
+     <div id="needs-jack"></div>
+     <div id="needs-done"></div>
+    </div></section>
+    <section class="panel"><div class="panel-pad">
+     <div class="panel-head"><h2>In motion</h2><span class="pill gray" id="others-count"></span></div>
+     <div id="needs-other"></div>
+    </div></section>
+   </div>
+   <div class="stack">
+    <section class="panel" id="area-panel"><div class="panel-pad">
+     <div class="panel-head"><h2>Task status by area</h2><button class="link" data-drill="all">All tasks <svg class="icon sm"><use href="#i-chev"/></svg></button></div>
+     <div id="health"></div><div class="areas" id="areas"></div>
+     <div class="area-caption" id="running-count"></div>
+    </div></section>
+    <section class="panel"><div class="panel-pad">
+     <div class="panel-head"><h2>Project watch</h2><button class="link" data-view="projects">All projects <svg class="icon sm"><use href="#i-chev"/></svg></button></div>
+     <div id="project-watch"></div>
+    </div></section>
+   </div>
+  </div>
  </section>
 
  <!-- PROJECTS -->
  <section class="view" id="view-projects" aria-label="Projects">
-  <div class="page-head"><p class="eyebrow">Project directory · as of Nov 16</p><h1>Projects</h1><p class="sub">Tap one for what is verified and what is next.</p></div>
+  <div class="page-head"><p class="eyebrow">Project notes · <span data-projects-date></span></p><h1>Projects</h1><p class="sub">Tap one for what is verified and what is next.</p></div>
   <div class="toolbar"><label class="search"><svg class="icon"><use href="#i-search"/></svg><input id="project-search" type="search" placeholder="Search projects" aria-label="Search projects" autocomplete="off"></label>
    <div class="filters" id="project-filters" role="group" aria-label="Filter projects"><button class="filter" data-filter="all" aria-pressed="true">All</button><button class="filter" data-filter="verified" aria-pressed="false">Verified</button><button class="filter" data-filter="inprogress" aria-pressed="false">Active</button><button class="filter" data-filter="hold" aria-pressed="false">Hold</button></div></div>
   <div class="projects" id="projects-grid"></div>
@@ -263,11 +269,16 @@ details.group{border-top:1px solid var(--line);scroll-margin-top:calc(var(--topb
  <!-- TASKS -->
  <section class="view" id="view-automations" aria-label="Tasks">
   <div class="page-head"><p class="eyebrow" data-asof>Loading status…</p><h1>Tasks</h1></div>
-  <div class="stats" id="task-tiles" style="grid-template-columns:repeat(3,minmax(0,1fr));max-width:560px"></div>
+  <div id="task-feedback" role="status"></div><div id="task-notice"></div>
   <div class="columns"><div class="stack">
    <section class="panel"><div class="panel-pad">
-    <div class="panel-head"><div><h2>Claude tasks</h2><p class="sub">Eastern Time · tap a group</p></div><span class="pill teal">Read-only</span></div>
+    <div class="panel-head"><div><h2>Claude tasks</h2><p class="sub">Eastern time · tap an area to expand</p></div><span class="pill teal">Read-only</span></div>
     <div id="health2"></div>
+    <div id="task-finder" tabindex="-1" hidden>
+     <label class="search"><svg class="icon"><use href="#i-search"/></svg><input id="task-search" type="search" placeholder="Search task, area or schedule" aria-label="Search Claude tasks" autocomplete="off"></label>
+     <div id="task-filters" role="group" aria-label="Filter Claude tasks"></div>
+     <div id="task-result" role="status"></div>
+    </div>
     <div id="task-groups" style="margin-top:6px"></div>
     <details class="more"><summary>How to read this</summary><div class="fold"><p>Each task shows three separate things: when it last <b>fired</b>, the <b>result</b> the scheduler recorded, and whether its <b>output was verified</b>.</p><p style="margin-top:6px"><b>Ran OK:</b> the scheduler recorded a successful run.</p><p style="margin-top:6px"><b>Unknown:</b> no result was read. Never treated as success.</p><p style="margin-top:6px"><b>Failed:</b> stays failed until a later run is recorded as succeeded.</p><p style="margin-top:6px"><b>First run pending:</b> new task that has not run yet.</p><p style="margin-top:6px">Status comes from Claude's own scheduler by way of the shared ledger. Nothing here creates, starts or changes a task.</p></div></details>
     <details class="more"><summary id="cpaused-sum">Paused</summary><div class="fold" id="cpaused"></div></details>
@@ -277,38 +288,40 @@ details.group{border-top:1px solid var(--line);scroll-margin-top:calc(var(--topb
     <div class="panel-head"><h2>First runs pending</h2><span class="pill gray" id="firsts-count"></span></div>
     <div id="firsts"></div>
    </div></section>
-   <section class="panel"><div class="panel-pad">
-    <div class="panel-head"><div><h2>ChatGPT tasks</h2><p class="sub">Its own Nov 16 inventory</p></div><span class="pill blue">5 active</span></div>
+   <section class="panel" id="g-chatgpt" tabindex="-1"><div class="panel-pad">
+    <div class="panel-head"><div><h2>ChatGPT schedules</h2><p class="sub" id="schedule-date"></p></div><span class="pill blue" id="schedule-count"></span></div>
+    <p class="sub">Recurring schedules only. Run results are unavailable.</p>
     <div id="task-list"></div>
-    <details class="more"><summary>9 paused</summary><div class="fold" id="paused-list"></div></details>
+    <details class="more"><summary>Pause history</summary><div class="fold" id="paused-list"></div></details>
    </div></section>
   </div></div>
  </section>
 
  <!-- DECISIONS -->
  <section class="view" id="view-decisions" aria-label="Decisions">
-  <div class="page-head"><p class="eyebrow">Decision register · as of Nov 16</p><h1>What you approved</h1><p class="sub">Approved is not the same as finished.</p></div>
+  <div class="page-head"><p class="eyebrow">Decision register · <span data-projects-date></span></p><h1>What you approved</h1><p class="sub">Approvals and delivery checks are tracked separately.</p></div>
   <div class="roles" aria-label="Who does what">
-   <div class="role"><span class="tag">Plans</span><b>ChatGPT</b><span>Research, design, review</span></div>
-   <div class="role"><span class="tag">Builds</span><b>Claude</b><span>Code, tests, releases</span></div>
-   <div class="role"><span class="tag">Records</span><b>Claudex</b><span>Evidence and handoffs</span></div>
+   <div class="role"><span class="tag">Builds &amp; reviews</span><b>ChatGPT</b><span>Assigned changes and independent checks</span></div>
+   <div class="role"><span class="tag">Runs &amp; reviews</span><b>Claude</b><span>Scheduled work and code review</span></div>
+   <div class="role"><span class="tag">Tracks</span><b>Duet</b><span>Decisions and handoffs in Claudex</span></div>
   </div>
   <div class="columns">
    <div class="stack">
    <section class="panel"><div class="panel-pad">
-    <div class="panel-head"><h2>OPS-20261116-01</h2><span class="pill amber">First run pending</span></div>
-    <p class="sub" style="margin:0">Task ledger, notify-only handoffs, Buy Radar owner</p>
-    <div class="steps" aria-label="Progress"><div class="step done">Approved</div><div class="step done">ChatGPT side</div><div class="step done">Claude side</div><div class="step now">Verified run</div></div>
-    <div class="row-meta" style="margin-top:12px"><span class="pill gray">Waiting on Claude · Nov 17, 7:20 AM check</span></div>
-    <details class="more"><summary>What was done</summary><div class="fold">Approved Nov 16. Claude created the task ledger, extended the Claudex sync to refresh it twice a day and send OPS notices as notifications only, and corrected the Links improver and Design upgrades wording. Claude's Saturday task is the only Buy Radar publisher; ChatGPT researches Tue/Fri. No app code, trading permission or schedule changed. Still to see: one normal sync run.</div></details>
-    <a class="link" target="_blank" rel="noopener noreferrer" href="https://docs.google.com/document/d/1oyJS2uyoBF8-TET3fLxU-hvlke9U805GXNhFjMb4k8Q/edit">Open decision evidence <svg class="icon sm"><use href="#i-link"/></svg></a>
+    <div class="panel-head"><h2>Release review</h2><span class="pill blue">Dec 16–29 pilot</span></div>
+    <p class="sub">One owner per change. You decide what merges.</p>
+    <details class="more"><summary>Review process</summary><div class="fold">Claude checks ChatGPT changes at the revision being considered. ChatGPT checks Claude and Duet changes. Publication and device acceptance are separate checks.</div></details>
    </div></section>
    <section class="panel"><div class="panel-pad">
-    <div class="panel-head"><h2>Operations HQ site</h2><span class="pill amber">Duo check open</span></div>
-    <p class="sub" style="margin:0">This dashboard</p>
-    <div class="steps" aria-label="Progress"><div class="step done">Built</div><div class="step done">Live</div><div class="step done">ChatGPT review</div><div class="step now">Your Duo</div></div>
-    <div class="row-meta" style="margin-top:12px"><span class="pill amber">Waiting on you · 2 min</span></div>
-    <details class="more"><summary>Details</summary><div class="fold">Built by Claude from ChatGPT's prototype and published on GitHub Pages. ChatGPT's source review (OPS-SITE-QA-01) found one defect, the mid-fold OFF choice not surviving a reload, which is fixed. Tested in a desktop browser only.</div></details>
+    <div class="panel-head"><h2>Operations HQ</h2><span id="duo-state" class="pill gray">Device check</span></div>
+    <p class="sub">Check both Duo layouts and the mid-fold shelf.</p>
+    <details class="more"><summary>Details</summary><div class="fold">Use the device item in Needs you. Your check stays on this device. Browser simulations cover layout only.</div></details>
+   </div></section>
+   <section class="panel"><div class="panel-pad">
+    <div class="panel-head"><h2>Task ledger</h2><span class="pill teal">First run recorded</span></div>
+    <p class="sub">First check recorded Nov 17. The source may carry older rows into a new snapshot.</p>
+    <details class="more"><summary>OPS-20261116-01</summary><div class="fold">The Nov 16 decision covered the ledger, notify-only handoffs and one Buy Radar publisher. Check the latest ledger for individual results.</div></details>
+    <a class="link" target="_blank" rel="noopener noreferrer" href="https://docs.google.com/document/d/1oyJS2uyoBF8-TET3fLxU-hvlke9U805GXNhFjMb4k8Q/edit">Open decision evidence <svg class="icon sm"><use href="#i-link"/></svg></a>
    </div></section>
    </div>
    <div class="stack">
@@ -320,7 +333,7 @@ details.group{border-top:1px solid var(--line);scroll-margin-top:calc(var(--topb
     <a class="link" target="_blank" rel="noopener noreferrer" href="https://docs.google.com/document/d/1Ayh9Sfaff1hXQ2aVK4vreLPpdrHqoZSHebPrJLk79lo/edit">Open pilot handoff <svg class="icon sm"><use href="#i-link"/></svg></a>
    </div></section>
    <section class="panel"><div class="panel-pad">
-    <div class="panel-head"><h2>Recent milestones</h2><span class="pill gray">Nov 16</span></div>
+    <div class="panel-head"><h2>Milestones</h2><span class="pill gray" data-projects-date></span></div>
     <div class="timeline" id="milestones"></div>
    </div></section>
    <section class="panel"><div class="panel-pad">
@@ -356,8 +369,8 @@ details.group{border-top:1px solid var(--line);scroll-margin-top:calc(var(--topb
  <div id="detail-content"></div>
 </aside>
 
-<script src="data.js?v=3"></script>
-<script src="freshness.js?v=1"></script>
+<script src="data.js?v=4"></script>
+<script src="freshness.js?v=2"></script>
 <script>
 (()=>{'use strict';
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
@@ -384,14 +397,14 @@ function fmtAsOf(iso){const d=new Date(iso);if(isNaN(d))return null;const f=new 
 function allNeeds(){
  const out=[];
  if(L){
-  L.areas.forEach(a=>a.tasks.filter(t=>t.s==='fail').forEach(t=>out.push({who:'claude',title:'Task failed: '+t.n,desc:'Last recorded result: failed'+(t.r?' ('+t.r+')':'')+'. Last fired: '+t.l+'.',chip:'Waiting on Claude',icon:'alert',steps:[],why:'Nothing for you to do. It stays marked failed until a later run is recorded as succeeded.'})));
-  (L.blockers||[]).forEach(b=>{const i=b.text.indexOf(':'),sp=i>0&&i<90;const title=sp?b.text.slice(0,i):b.text,desc=sp?b.text.slice(i+1).trim().replace(/^./,ch=>ch.toUpperCase()):'';out.push({key:'blk-'+b.text.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,48),src:'ledger',who:b.who,title,desc,chip:WHO[b.who][0]+(b.hint&&b.who==='jack'?' · '+b.hint:''),icon:'alert',wrap:true,full:b.text,doc:'1-0NeNlO_XS-1eriou-Vb_-AhOkSfS-fiy6MThMTb_2s',...((H.howto||[]).find(h=>b.text.toLowerCase().includes(h.match))||{})})});
+  L.areas.forEach(a=>a.tasks.filter(t=>t.s==='fail').forEach(t=>out.push({who:'claude',title:a.name+' · '+t.n,failed:true,desc:'Last recorded result: failed'+(t.r?' ('+t.r+')':'')+'. Last fired: '+t.l+'.',chip:'Waiting on Claude',icon:'alert',steps:[],why:'Nothing for you to do. It stays marked failed until a later run is recorded as succeeded.'})));
+  (L.blockers||[]).filter(b=>!H.resolvedBlockers?.includes(b.text)).forEach(b=>{const i=b.text.indexOf(':'),sp=i>0&&i<48&&!/\d/.test(b.text[i-1]);const title=sp?b.text.slice(0,i):b.text,desc=sp?b.text.slice(i+1).trim().replace(/^./,ch=>ch.toUpperCase()):'';out.push({key:'blk-'+b.text.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,48),src:'ledger',who:b.who,carried:/\bcarried\b/i.test(b.text),title,desc,chip:WHO[b.who][0]+(b.hint&&b.who==='jack'?' · '+b.hint:''),icon:'alert',wrap:true,full:b.text,doc:'1-0NeNlO_XS-1eriou-Vb_-AhOkSfS-fiy6MThMTb_2s',...((H.howto||[]).find(h=>b.text.toLowerCase().includes(h.match))||{})})});
  }
  (H.needs||[]).forEach(n=>{if(n.hideWhenLedgerAfter&&L&&Date.parse(L.asOfISO)>Date.parse(n.hideWhenLedgerAfter))return;out.push(n)});
  return out;
 }
 let NEEDS=[];
-const nrow=n=>{const w=WHO[n.who]||WHO.third,i=NEEDS.indexOf(n),can=n.who==='jack'&&n.key;const chip=n.rep?`<span class="pill bad">Still open · ${esc((fmtAsOf(new Date(n.rep).toISOString())||'').replace(' ET',''))}</span>`:`<span class="pill ${w[1]}">${esc(n.chip||w[0])}</span>`;return `<div class="row split"><button class="row-main" data-need="${i}" aria-label="${esc(n.title)}: what to do"><div class="glyph ${n.who==='jack'?'orange':''}">${I(n.icon||'alert')}</div><div class="row-copy"><div class="row-title${n.wrap?' wrap':''}">${esc(n.title)}</div>${n.desc?`<div class="row-desc">${esc(n.desc)}</div>`:''}<div class="row-meta">${chip}</div></div></button>${can?`<button class="chk" data-check="${i}" aria-label="Mark done: ${esc(n.title)}">${I('check')}</button>`:`<span class="row-end">${I('chev')}</span>`}</div>`};
+const nrow=n=>{const w=WHO[n.who]||WHO.third,i=NEEDS.indexOf(n),can=n.who==='jack'&&n.key;const chip=n.rep?`<span class="pill bad">Still open · ${esc((fmtAsOf(new Date(n.rep).toISOString())||'').replace(' ET',''))}</span>`:esc((n.carried?"Earlier report · ":"")+(n.chip||w[0]));return `<div class="row split"><button class="row-main" data-need="${i}" aria-label="${esc(n.title)}: what to do"><div class="glyph ${n.failed?'fail':n.who==='jack'?'orange':''}">${I(n.icon||'alert')}</div><div class="row-copy"><div class="row-title${n.wrap?' wrap':''}">${esc(n.title)}</div>${n.desc?`<div class="row-desc">${esc(n.desc)}</div>`:''}<div class="row-meta">${chip}</div></div></button>${can?`<button class="chk" data-check="${i}" aria-label="Mark done: ${esc(n.title)}">${I('check')}</button>`:`<span class="row-end">${I('chev')}</span>`}</div>`};
 // check-offs live on this device. A check is a claim: the next update verifies it, then the item is removed or comes back.
 const getChecks=()=>{try{return JSON.parse(store.get('ohq-checks')||'{}')||{}}catch(e){return {}}},setChecks=c=>store.set('ohq-checks',JSON.stringify(c));
 function nextUpdate(){const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'numeric',hour12:false}).formatToParts(new Date()),m=(+p.find(x=>x.type==='hour').value%24)*60+ +p.find(x=>x.type==='minute').value;return m<430||m>=1270?'7:10 AM':'9:10 PM'}
@@ -414,73 +427,221 @@ function sortNeeds(all){
  setChecks(C);return {mine,other,waiting};
 }
 
+// Show one ledger outcome per task. Output checks are independent evidence.
+const colors={ok:'#51e3ba',norec:'#ffc45d',fail:'#ff8193',new:'#a4a8be'};
+const resultKeys=['fail','norec','ok','new'];
+let taskFilter='all',taskSearch='',taskArea='all';
+const openGroups=new Set(),expandedLists=new Set();
+function renderSummary(mine,c,total){
+ const keys=resultKeys.filter(k=>k!=='new'||c.new);
+ let offset=0;
+ const arcs=keys.filter(k=>c[k]).map(k=>{
+  const length=100*c[k]/total, gap=Math.min(.85,length*.15);
+  const arc=`<circle cx="60" cy="60" r="53" pathLength="100" stroke="${colors[k]}" stroke-dasharray="${length-gap} ${100-length+gap}" stroke-dashoffset="${-offset}"/>`;
+  offset+=length;return arc;
+ }).join('');
+ $('#tiles').innerHTML=`<button class="tally" data-queue><span>Needs you ${I('chev','sm')}</span><b>${mine.length}</b><small>Next update · ${nextUpdate()} ET</small></button>
+  <div class="measure">
+   <button class="ring" data-drill="all" aria-label="All ${total} Claude tasks">
+    <svg viewBox="0 0 120 120" fill="none" stroke-width="11" aria-hidden="true">${arcs}</svg>
+    <div><b>${total}</b><small>tasks</small></div>
+   </button>
+   <div class="metrics"><small>Claude · last results</small>
+   ${keys.map(k=>`<button class="metric" data-drill="${k}"><span><i class="sw ${k}"></i>${k==='new'?'Pending':ST[k]}</span><strong>${c[k]}</strong></button>`).join('')}</div>
+  </div>`;
+}
+function queueRows(rows,id,limit){
+ if(!rows.length)return '<div class="quiet">Nothing open.</div>';
+ return rows.slice(0,limit).map(nrow).join('')+(rows.length>limit?
+  `<details class="more" data-list="${id}" ${expandedLists.has(id)?'open':''}><summary>${rows.length-limit} more ${id==='mine'?'for you':'in motion'}</summary>${rows.slice(limit).map(nrow).join('')}</details>`:'');
+}
+function renderAreas(total){
+ $('#running-count').textContent=`${total} Claude tasks · ${H.chatgpt.length} ChatGPT schedules`;
+ $('#areas').innerHTML=L.areas.map(a=>{
+  const c=count(a.tasks);
+  const bits=resultKeys.filter(k=>c[k]&&(k!=='ok'||c.ok===a.tasks.length)).map(k=>c[k]+' '+ST[k].toLowerCase()).join(' · ');
+  return `<button class="area" data-area="${esc(a.id)}"><span class="area-name">${I(a.icon,'sm')} ${esc(a.name)}</span><div>${hbar(c,bits)}<div class="area-foot">${esc(bits)}</div></div><span class="area-n">${a.tasks.length}</span></button>`;
+ }).join('')+`<button class="area" data-area="chatgpt"><span class="area-name">${I('book','sm')} ChatGPT</span><div class="area-foot">Schedule only</div><span class="area-n">${H.chatgpt.length}</span></button>`;
+}
+function taskRow(t){
+ return `<div class="trow"><i class="sdot ${t.s}"></i><div class="trow-copy">
+  <div class="trow-name">${esc(t.n)}</div><div class="trow-cad">${esc(t.c)}</div>
+  <div class="trow-ev"><span>Last fired · ${esc(t.l)}</span><span class="ev-${t.s}">${esc(ST[t.s])}${t.r?' · '+esc(t.r):''}</span><span class="${t.v==='yes'?'ev-ok':''}">${VF(t)}</span></div></div></div>`;
+}
+function renderTasks(){
+ const groups=$('#task-groups');
+ $('#task-finder').hidden=!L;
+ if(!L){groups.innerHTML='<div class="quiet">Task results unavailable.</div>';return}
+ const q=taskSearch.trim().toLowerCase();
+ const areas=L.areas.filter(a=>taskArea==='all'||taskArea===a.id).map(a=>({...a,tasks:a.tasks.filter(t=>[a.name,t.n,t.c,t.r].join(' ').toLowerCase().includes(q))}));
+ const tasks=areas.flatMap(a=>a.tasks);
+ const counts=count(tasks);
+ const matches=t=>taskFilter==='all'||(taskFilter==='verified'?t.v==='yes':t.s===taskFilter);
+ const num=tasks.filter(matches).length;
+ const filtered=!!q||taskFilter!=='all'||taskArea!=='all';
+ const areaName=areas.find(a=>a.id===taskArea)?.name;
+ const labels={all:'All',...ST,new:'Pending',verified:'Output verified'};
+ const filters=['all',...resultKeys.filter(k=>k!=='new'||counts.new||taskFilter==='new'),'verified'];
+ const active=document.activeElement?.dataset.result;
+ $('#task-filters').innerHTML=filters.map(k=>`<button class="filter" data-result="${k}" aria-pressed="${taskFilter===k}">${labels[k]} <b>${k==='all'?tasks.length:k==='verified'?tasks.filter(t=>t.v==='yes').length:counts[k]}</b></button>`).join('');
+ if(active)$('#task-filters [data-result="'+active+'"]')?.focus({preventScroll:true});
+ $('#task-result').innerHTML=(areaName?esc(areaName)+' · ':'')+(num?num+' matching task'+(num===1?'':'s'):'No matching tasks')+(filtered?'<button data-clear>Clear filters</button>':'');
+ groups.innerHTML=areas.map(a=>{
+  const list=a.tasks.filter(matches),ac=count(list);
+  if(!list.length)return '';
+  return `<details class="group" data-group="${esc(a.id)}" ${(filtered?!closedMatches.has(a.id):openGroups.has(a.id))?'open':''}>
+    <summary><span class="g-name">${I(a.icon,'sm')} ${esc(a.name)}</span><span class="g-bar">${hbar(ac,'')}</span><span class="g-n">${list.length} ${list.length===1?'task':'tasks'}</span></summary>
+    <div class="g-body">${list.map(taskRow).join('')}</div></details>`;
+ }).join('');
+}
+const closedMatches=new Set();
+document.addEventListener('toggle',e=>{
+ const el=e.target;
+ if(!el.isConnected)return;
+ const {group,list}=el.dataset;
+ if(list)(el.open?expandedLists.add(list):expandedLists.delete(list));
+ if(!group)return;
+ if(taskFilter!=='all'||taskSearch.trim()||taskArea!=='all')el.open?closedMatches.delete(group):closedMatches.add(group);
+ else el.open?openGroups.add(group):openGroups.delete(group);
+},true);
+function setTaskFilters(result='all',area='all',query=''){
+ taskFilter=result;taskArea=area;taskSearch=query;$('#task-search').value=query;
+ closedMatches.clear();renderTasks();
+}
+$('#task-search').addEventListener('input',e=>setTaskFilters(taskFilter,taskArea,e.target.value));
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');
+ if(!t)return;
+ const {area,drill,result,queue,clear}=t.dataset;
+ if(queue!==undefined){$('#inbox').scrollIntoView({block:'start'});$('#inbox').focus({preventScroll:true});return}
+ if(result){setTaskFilters(result,taskArea,taskSearch);return}
+ if(clear!==undefined){setTaskFilters();$('#task-search').focus();return}
+ if(area||drill){
+  setTaskFilters(drill||'all',area==='chatgpt'?'all':area||'all');
+  show('automations');
+  const panel=area==='chatgpt'?$('#g-chatgpt'):$('#task-finder');
+  if(panel&&!panel.hidden){panel.scrollIntoView({block:'start'});panel.focus({preventScroll:true})}
+ }
+});
+
 function renderStatus(){
+ // Replay the source snapshot each time, without changing it when clocks advance.
+ L=sourceLedger?JSON.parse(JSON.stringify(sourceLedger)):null;
  NEEDS=allNeeds();const {mine,other,waiting}=sortNeeds(NEEDS);
- $('#needs-jack').innerHTML=mine.length?mine.map(nrow).join(''):`<div class="quiet">${waiting.length?'All checked off.':'Nothing is waiting on you.'}</div>`;
+ $('#needs-jack').innerHTML=mine.length?queueRows(mine,'mine',3):`<div class="quiet">${!L?'Task ledger unavailable.':waiting.length?'All checked off.':'Nothing is waiting on you.'}</div>`;
  $('#needs-count').textContent=mine.length+' open';$('#needs-count').className='pill '+(mine.length?'amber':'teal');
- $('#needs-done').innerHTML=waiting.length?`<details class="more"${justChecked?' open':''}><summary>Checked off (${waiting.length})</summary><div class="fold" style="padding-bottom:4px">${waiting.map(n=>`<div class="trow"><i class="sdot ${n.ack?'ok':'new'}"></i><div class="trow-copy"><div class="trow-name">${esc(n.title)}</div><div class="trow-cad">${n.ack?'Done on your word':'Verifying at the '+nextUpdate()+' update'}</div></div><button class="undo" data-uncheck="${esc(n.key)}">Undo</button></div>`).join('')}</div></details>`:'';
- $('#needs-other').innerHTML=other.length?other.map(nrow).join(''):'<div class="quiet">Nothing open.</div>';
- const gN=H.chatgpt.length;
+ $('#others-count').textContent=other.length+' open';
+ $('#needs-done').innerHTML=waiting.length?`<details class="more" data-list="done" ${justChecked||expandedLists.has('done')?'open':''}><summary>Checked off (${waiting.length})</summary><div class="fold" style="padding-bottom:4px">${waiting.map(n=>`<div class="trow"><i class="sdot ${n.ack?'ok':'new'}"></i><div class="trow-copy"><div class="trow-name">${esc(n.title)}</div><div class="trow-cad">${n.ack?'Checked on this device':'Awaiting the next update'}</div></div><button class="undo" data-uncheck="${esc(n.key)}">Undo</button></div>`).join('')}</div></details>`:'';
+ justChecked=false;
+ $('#duo-state').textContent=waiting.some(n=>n.key==='hq-duo')?'Checked on this device':'Device check';
+ $('#needs-other').innerHTML=queueRows(other,'other',4);
+ $('#firsts-panel').hidden=true;
  if(!L){
   $$('[data-asof]').forEach(e=>e.textContent='Task status unavailable');
-  $('#stale').innerHTML=`<div class="notice">${I('alert')}<div>Task status did not load. Projects and decisions below are still current as of ${esc(H.projectsAsOf||'the last publish')}.</div></div>`;
-  $('#tiles').innerHTML=`<div class="stat"><div class="stat-head">Needs you</div><div class="stat-val ${mine.length?'wait':'ok'}">${mine.length}</div><div class="stat-foot">Open items</div></div><div class="stat"><div class="stat-head">ChatGPT</div><div class="stat-val">${gN}</div><div class="stat-foot">tasks</div></div>`;
-  ['#health','#health2','#areas','#task-groups','#firsts','#task-tiles'].forEach(s=>$(s).innerHTML='<div class="quiet">Unavailable.</div>');
-  $('#shelf-title').textContent=mine.length+' need you';return;
+  $('#asof-top').textContent='Task status unavailable';
+  $('#stale').innerHTML=`<div class="notice">${I('alert')}<div>Task status couldn’t load. Project notes are still available.</div></div>`;
+  $('#task-notice').innerHTML=$('#stale').innerHTML;
+  ['#health','#health2','#areas','#running-count','#count-tasks','#tiles','#shelf-chips'].forEach(s=>$(s).replaceChildren());
+  $('#shelf-title').textContent='Task results unavailable';
+  renderTasks();return;
  }
- const fresh = window.HQFreshness ? window.HQFreshness(Date.now(), L.asOfISO) : { missed: false, missedLabel: '', demote: [] };
- const ageH = (Date.now() - Date.parse(L.asOfISO)) / 36e5;
- const hardStale = fresh.missed || ageH > 26;
- // A stale snapshot proves nothing: past OK becomes Unknown. During market hours only the tasks that should already have fired today are demoted.
- if (hardStale) L.areas.forEach(a => a.tasks.forEach(t => { if (t.s === 'ok') t.s = 'norec'; }));
- else if (fresh.demote.length) { const drop = new Set(fresh.demote); L.areas.forEach(a => a.tasks.forEach(t => { if (t.s === 'ok' && drop.has(t.n)) t.s = 'norec'; })); }
- const tasks = L.areas.flatMap(a => a.tasks), c = count(tasks), tot = tasks.length, asof = fmtAsOf(L.asOfISO) || 'unknown';
- $$('[data-asof]').forEach(e => e.textContent = 'Updated ' + asof);
- const top = $('#asof-top'); if (top) top.textContent = 'Updated ' + asof; const rail = $('#asof-rail'); if (rail) rail.textContent = 'Task status updated ' + asof + '. Read-only: nothing here trades, lists or runs a task.';
- const marketNote = !hardStale && fresh.demote.length;
- $('#stale').innerHTML = hardStale
-  ? `<div class="notice">${I('alert')}<div>${fresh.missed ? 'Scheduled status update missing: the latest published ledger predates the ' + fresh.missedLabel + ' ET refresh.' : 'Stale: no status refresh in ' + Math.floor(ageH) + ' hours.'} Last recorded task snapshot: ${esc(asof)}. Do not treat the verification time on an individual item as proof that the full ledger refreshed.</div></div>`
-  : marketNote
-  ? `<div class="notice">${I('alert')}<div>Market status is from ${esc(asof)}. Today's investing runs are not in this snapshot, so those tasks show as Unknown. The full ledger rewrite is 6:55 AM and 6:55 PM ET.</div></div>`
-  : '';
- const tile=(h,v,f,cls='')=>`<div class="stat"><div class="stat-head">${h}</div><div class="stat-val ${cls}">${v}</div><div class="stat-foot">${f}</div></div>`;
- $('#tiles').innerHTML=tile('Needs you',mine.length,'open',mine.length?'wait':'ok')+tile('Claude',tot,'tasks')+(c.fail?tile('Failed',c.fail,'last run','bad'):tile('Ran OK',c.ok,'of '+tot,'ok'))+tile('ChatGPT',gN,'tasks');
- $('#task-tiles').innerHTML=tile('Ran OK',c.ok,'of '+tot,'ok')+tile('Unknown',c.norec,'No result read',c.norec?'wait':'')+(c.fail?tile('Failed',c.fail,'Last run','bad'):tile('First run',c.new,'Pending'));
+ const fresh = window.HQFreshness ? window.HQFreshness(Date.now(), L.asOfISO) : {missed:true,missedLabel:'',demote:[]};
+ freshnessKey=JSON.stringify(fresh);
+ const hardStale = fresh.missed || Date.now()-Date.parse(L.asOfISO)>26*36e5;
+ const drop=new Set(fresh.demote);
+ L.areas.forEach(a=>a.tasks.forEach(t=>{
+  const outdated=hardStale||drop.has(t.n)||drop.has(t.n.split(/ [·—] /)[0]);
+  if(t.s==='ok'&&outdated)t.s='norec';
+  if(outdated)t.v='no';
+ }));
+ const tasks=L.areas.flatMap(a=>a.tasks),c=count(tasks),tot=tasks.length,asof=fmtAsOf(L.asOfISO)||'unknown';
+ $$('[data-asof]').forEach(e=>e.textContent='Ledger · '+asof);
+ $('#asof-top').textContent=H.chatgpt.length+' ChatGPT schedules';
+ $('#asof-rail').textContent='Task ledger · '+asof+'. Read only.';
+ const note=hardStale?'Stale ledger. Prior successes now show as unknown.':L.partial?'Partial ledger. Some tasks still show earlier reports.':fresh.demote.length?'Some market runs fall after this snapshot. Their results are unknown.':'';
+ $('#stale').innerHTML=note?`<div class="notice">${I('alert')}<div>${note}</div></div>`:'';
+ $('#task-notice').innerHTML=$('#stale').innerHTML;
+ renderSummary(mine,c,tot);
  const label=ORDER.filter(k=>c[k]).map(k=>c[k]+' '+ST[k].toLowerCase()).join(', ');
- const hb=hbar(c,label)+legend(c);$('#health').innerHTML=hb;$('#health2').innerHTML=hb;
- $('#running-count').textContent=(tot+gN)+' tasks';
- $('#areas').innerHTML=L.areas.map(a=>{const ac=count(a.tasks),bits=ac.ok===a.tasks.length?'All ran OK':['fail','norec','new'].filter(k=>ac[k]).map(k=>ac[k]+' '+({norec:'unknown',new:'new',fail:'failed'})[k]).join(' · ');return `<button class="area" data-area="${a.id}" aria-label="${esc(a.name)}: ${esc(bits)}"><div class="area-top"><span class="area-name">${I(a.icon,'sm')} ${esc(a.name)}</span><span class="area-n">${a.tasks.length}</span></div>${hbar(ac,bits)}<div class="area-foot">${esc(bits)}</div></button>`}).join('')+`<button class="area" data-area="chatgpt" aria-label="ChatGPT: ${gN} scheduled"><div class="area-top"><span class="area-name">${I('book','sm')} ChatGPT</span><span class="area-n">${gN}</span></div><div class="hbar"><i class="sched" style="flex:1"></i></div><div class="area-foot">${gN} scheduled</div></button>`;
+ $('#health').innerHTML=legend(c);$('#health2').innerHTML=hbar(c,label)+legend(c);
+ renderAreas(tot);
  const firsts=L.areas.flatMap(a=>a.tasks.filter(t=>t.s==='new').map(t=>({...t,area:a.name})));
  $('#firsts-panel').hidden=!firsts.length;$('#firsts-count').textContent=firsts.length;
- $('#firsts').innerHTML=firsts.map(t=>`<div class="event"><div class="event-track"><div class="event-node new"></div><div class="event-line"></div></div><div class="event-body"><div class="event-title">${esc(t.n)}</div><div class="event-time">${esc(t.l)} · ${esc(t.c)}</div></div></div>`).join('');
- $('#task-groups').innerHTML=L.areas.map(a=>{const ac=count(a.tasks);return `<details class="group" id="g-${a.id}"><summary><span class="g-name">${I(a.icon,'sm')} ${esc(a.name)}</span><span class="g-bar">${hbar(ac,'')}</span><span class="g-n">${ac.ok}/${a.tasks.length}</span></summary><div class="g-body">${a.tasks.map(t=>`<div class="trow"><i class="sdot ${t.s}" title="${esc(ST[t.s])}"></i><div class="trow-copy"><div class="trow-name">${esc(t.n)}</div><div class="trow-cad">${esc(t.c)}</div><div class="trow-ev"><span>Fired: ${esc(t.l)}</span><span class="ev-${t.s}">Result: ${esc(ST[t.s])}${t.r?' · '+esc(t.r):''}</span><span class="${t.v==='yes'?'ev-ok':''}">${VF(t)}</span></div></div></div>`).join('')}</div></details>`}).join('');
- $('#cpaused-sum').textContent=(L.paused||[]).length+' paused';$('#cpaused').innerHTML=(L.paused||[]).map(esc).join(' · ');
- const side=$('#count-tasks');if(side)side.textContent=tot+gN;
- $('#shelf-asof').textContent='Updated '+asof;
- $('#shelf-title').textContent=`${mine.length} need${mine.length===1?'s':''} you · ${c.ok} of ${tot} ran OK`;
- $('#shelf-chips').innerHTML=mine.slice(0,3).map(n=>`<span class="pill amber">${esc(n.title.length>30?n.title.slice(0,28)+'…':n.title)}</span>`).join('')+(c.fail?`<span class="pill bad">${c.fail} failed</span>`:'')+(c.norec?`<span class="pill gray">${c.norec} unknown</span>`:'');
+ $('#firsts').innerHTML=firsts.map(t=>`<div class="event"><div class="event-track"><div class="event-node new"></div></div><div class="event-body"><div class="event-title">${esc(t.area)} · ${esc(t.n)}</div><div class="event-time">${esc(t.l)} · ${esc(t.c)}</div></div></div>`).join('');
+ renderTasks();
+ $('#cpaused-sum').textContent=(L.paused||[]).length+' paused';$('#cpaused').textContent=(L.paused||[]).join(' · ');
+ $('#count-tasks').textContent=tot+H.chatgpt.length;
+ $('#shelf-asof').textContent='Ledger · '+asof;
+ $('#shelf-title').textContent=`Needs you · ${mine.length}   /   ${c.ok} of ${tot} ran OK`;
+ $('#shelf-chips').innerHTML=mine.slice(0,2).map(n=>`<span class="pill amber">${esc(n.title.length>30?n.title.slice(0,28)+'…':n.title)}</span>`).join('')+(c.fail?`<span class="pill bad">${c.fail} failed</span>`:'')+(c.norec?`<span class="pill gray">${c.norec} unknown</span>`:'');
 }
-function renderWatch(){$('#project-watch').innerHTML=projects.slice(0,4).map(p=>prow(p,'row')).join('')}
+
+function renderWatch(){$('#project-watch').innerHTML=projects.slice(0,6).map(p=>prow(p,'row')).join('')}
 function renderGrid(){const v=projects.filter(p=>(filter==='all'||p.state===filter)&&`${p.id} ${p.name} ${p.summary} ${p.status}`.toLowerCase().includes(search));$('#projects-grid').innerHTML=v.map(p=>prow(p,'pcard')).join('');$('#projects-empty').hidden=v.length>0}
 function renderChatGPT(){const Ld=['M','T','W','T','F','S','S'],N=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];$('#task-list').innerHTML=H.chatgpt.map(t=>`<div class="task"><div class="task-top"><h3>${esc(t.n)}</h3><span class="task-time">${esc(t.time)}</span></div><div class="row-desc">${esc(t.sub)}</div><div class="week" role="img" aria-label="Runs ${t.days.map((d,i)=>d?N[i]:'').filter(Boolean).join(', ')} at ${esc(t.time)}">${t.days.map((d,i)=>`<span class="day${d?' on':''}">${Ld[i]}</span>`).join('')}</div></div>`).join('');$('#paused-list').innerHTML=H.chatgptPaused.map(esc).join(' · ')+'<p style="margin-top:8px">Run results for ChatGPT tasks are not visible here.</p>'}
-function renderStatic(){$('#milestones').innerHTML=H.milestones.map(m=>`<div class="event"><div class="event-track"><div class="event-node"></div><div class="event-line"></div></div><div class="event-body"><div class="event-title">${esc(m.title)}</div><div class="event-time">${esc(m.note)}</div></div></div>`).join('');$('#source-list').innerHTML=H.sources.map(([t,d,id])=>`<a class="row" href="${doc(id)}" target="_blank" rel="noopener noreferrer"><div class="glyph teal">${I('folder')}</div><div class="row-copy"><div class="row-title">${esc(t)}</div><div class="row-desc">${esc(d)}</div></div><div class="row-end">${I('link')}</div></a>`).join('')}
-function show(v,push){if(!VIEWS[v])return;$$('.view').forEach(x=>x.classList.toggle('active',x.id==='view-'+v));$$('[data-view]').forEach(b=>{if(b.classList.contains('nav-item')||b.classList.contains('tab'))b.setAttribute('aria-current',b.dataset.view===v?'page':'false')});$('#crumb').textContent=VIEWS[v];document.title=VIEWS[v]+' · Operations HQ';const a=$('.view.active');if(a)a.scrollTop=0;window.scrollTo(0,0);if(push!==false){try{history.replaceState(null,'','#'+v)}catch(e){}}}
-function openDetail(id,from){const p=projects.find(p=>p.id===id);if(!p)return;sheet('Handoff summary · '+(H.projectsAsOf||''),`<div class="glyph ${p.style}">${I(p.icon)}</div><h2>${esc(p.name)}</h2>${pill(p)}<p class="sub" style="margin:12px 0 18px;font-size:15px">${esc(p.summary)}</p><div class="block"><div class="block-label">Verified</div><div class="block-body">${esc(p.verified)}</div></div><div class="block"><div class="block-label">Next</div><div class="block-body">${esc(p.next)}</div></div><div class="block"><div class="block-label">Freshness</div><div class="block-body" style="color:var(--muted)">Handoff audit Nov 16, 2026. Not polled live.</div></div><div class="detail-actions"><a class="button primary" href="${doc(p.doc)}" rel="noopener noreferrer" target="_blank">Open handoff ${I('link','sm')}</a><button class="button" data-detail-close>Close</button></div>`,from)}
-function sheet(label,html,from){lastFocus=from||document.activeElement;$('#detail-label').textContent=label;$('#detail-content').innerHTML=html;const d=$('#detail');d.inert=false;d.classList.add('show');d.scrollTop=0;$('#backdrop').classList.add('show');$('#detail-close').focus()}
-function openNeed(i,from){const n=NEEDS[i];if(!n)return;const w=WHO[n.who]||WHO.third,mine=n.who==='jack',steps=n.steps||[];sheet(mine?'Needs you':'In motion',`<div class="glyph ${mine?'orange':''}">${I(n.icon||'alert')}</div><h2>${esc(n.title)}</h2><span class="pill ${w[1]}">${esc(n.chip||w[0])}</span><div class="block" style="margin-top:16px"><div class="block-label">${mine?'What to do':'Your part'}</div>${steps.length?`<ol class="steps-list">${steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:`<div class="block-body">${mine?'No steps recorded yet. Ask Claude what is needed.':'Nothing. '+esc(w[0])+'.'}</div>`}</div>${(n.why||n.full||n.desc)?`<div class="block"><div class="block-label">Why</div><div class="block-body" style="color:var(--muted)">${esc(n.why||n.full||n.desc)}</div></div>`:''}${n.rep?`<div class="block"><div class="block-label">Rechecked ${esc(fmtAsOf(new Date(n.rep).toISOString())||'')}</div><div class="block-body" style="color:var(--bad)">Still open${n.repNote?': '+esc(n.repNote):'.'}</div></div>`:''}${mine&&n.key?`<div class="block"><div class="block-body" style="color:var(--muted);font-size:13px">${n.verify==='ack'?'Only you can judge this one, so checking it off clears it.':'Checking it off hides it until the '+nextUpdate()+' update, which removes it if it is fixed or brings it back if not.'}</div></div>`:''}<div class="detail-actions">${mine&&n.key?`<button class="button primary" data-check="${i}">${I('check','sm')} I did this</button>`:''}${n.doc?`<a class="button" href="${doc(n.doc)}" rel="noopener noreferrer" target="_blank">Source doc ${I('link','sm')}</a>`:''}${mine&&n.key?'':'<button class="button primary" data-detail-close>Close</button>'}</div>`,from)}
-function closeDetail(){const d=$('#detail');if(!d.classList.contains('show'))return;d.classList.remove('show');$('#backdrop').classList.remove('show');d.inert=true;if(lastFocus&&document.contains(lastFocus))lastFocus.focus();lastFocus=null}
-document.addEventListener('click',e=>{const t=e.target;const ar=t.closest('[data-area]');if(ar){show('automations');const id=ar.dataset.area,g=id==='chatgpt'?$('#task-list'):$('#g-'+id);if(g){if(g.tagName==='DETAILS')g.open=true;g.scrollIntoView({block:'start'})}return}const ck=t.closest('[data-check]');if(ck){const n=NEEDS[+ck.dataset.check];if(n&&n.key){const C=getChecks(),K=window.HQ_CHECKS;C[n.key]={at:Date.now(),seen:n.src==='ledger'?(L?Date.parse(L.asOfISO):0):(Date.parse((K&&K.verifiedAtISO)||0)||0)};setChecks(C);justChecked=true;lastFocus=null;closeDetail();renderStatus()}return}const un=t.closest('[data-uncheck]');if(un){const C=getChecks();delete C[un.dataset.uncheck];setChecks(C);justChecked=true;renderStatus();return}const nd=t.closest('[data-need]');if(nd){openNeed(+nd.dataset.need,nd);return}const nav=t.closest('[data-view]');if(nav){show(nav.dataset.view);return}const card=t.closest('[data-open]');if(card){openDetail(card.dataset.open,card);return}if(t.closest('[data-detail-close]')||t.closest('#detail-close')||t.closest('#backdrop')){closeDetail();return}const f=t.closest('[data-filter]');if(f){filter=f.dataset.filter;$$('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',b===f?'true':'false'));renderGrid()}});
+function renderStatic(){
+ $('#count-projects').textContent=projects.length;
+ $$('[data-projects-date]').forEach(e=>e.textContent=H.projectsAsOf);
+ $('#schedule-date').textContent=H.chatgptAsOf+' · ET';
+ $('#schedule-count').textContent=H.chatgpt.length+' listed';
+ $('#milestones').innerHTML=H.milestones.map(m=>`<div class="event"><div class="event-track"><div class="event-node"></div><div class="event-line"></div></div><div class="event-body"><div class="event-title">${esc(m.title)}</div><div class="event-time">${esc(m.note)}</div></div></div>`).join('');$('#source-list').innerHTML=H.sources.map(([t,d,id])=>`<a class="row" href="${doc(id)}" target="_blank" rel="noopener noreferrer"><div class="glyph teal">${I('folder')}</div><div class="row-copy"><div class="row-title">${esc(t)}</div><div class="row-desc">${esc(d)}</div></div><div class="row-end">${I('link')}</div></a>`).join('')}
+function show(v,push){if(!Object.hasOwn(VIEWS,v))return;$$('.view').forEach(x=>x.classList.toggle('active',x.id==='view-'+v));$$('[data-view]').forEach(b=>{if(b.classList.contains('nav-item')||b.classList.contains('tab'))b.setAttribute('aria-current',b.dataset.view===v?'page':'false')});$('#crumb').textContent=VIEWS[v];document.title=VIEWS[v]+' · Operations HQ';const a=$('.view.active');if(a)a.scrollTop=0;window.scrollTo(0,0);if(push!==false){try{if(location.hash!=='#'+v)history.pushState(null,'','#'+v)}catch(e){}}}
+function openDetail(id,from){const p=projects.find(p=>p.id===id);if(!p)return;sheet('Handoff summary · '+(H.projectsAsOf||''),`<div class="glyph ${p.style}">${I(p.icon)}</div><h2>${esc(p.name)}</h2>${pill(p)}<p class="sub" style="margin:12px 0 18px;font-size:15px">${esc(p.summary)}</p><div class="block"><div class="block-label">Verified</div><div class="block-body">${esc(p.verified)}</div></div><div class="block"><div class="block-label">Next</div><div class="block-body">${esc(p.next)}</div></div><div class="block"><div class="block-label">Freshness</div><div class="block-body" style="color:var(--muted)">Notes checked ${esc(H.projectsAsOf)}. This project summary is updated by hand.</div></div><div class="detail-actions"><a class="button primary" href="${doc(p.doc)}" rel="noopener noreferrer" target="_blank">Open handoff ${I('link','sm')}</a><button class="button" data-detail-close>Close</button></div>`,from)}
+function sheet(label,html,from){lastFocus=from||document.activeElement;$('#detail-label').textContent=label;$('#detail-content').innerHTML=html;const d=$('#detail');$('.app').inert=true;$('.bottom-nav').inert=true;d.inert=false;d.classList.add('show');d.scrollTop=0;$('#backdrop').classList.add('show');$('#detail-close').focus()}
+function openNeed(i,from){const n=NEEDS[i];if(!n)return;const w=WHO[n.who]||WHO.third,mine=n.who==='jack',steps=n.steps||[];sheet(mine?'Needs you':'In motion',`<div class="glyph ${mine?'orange':''}">${I(n.icon||'alert')}</div><h2>${esc(n.title)}</h2><span class="pill ${w[1]}">${esc(n.chip||w[0])}</span><div class="block" style="margin-top:16px"><div class="block-label">${mine?'What to do':'Your part'}</div>${steps.length?`<ol class="steps-list">${steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:`<div class="block-body">${mine?'No steps recorded yet. Ask Claude what is needed.':'Nothing. '+esc(w[0])+'.'}</div>`}</div>${(n.why||n.full||n.desc)?`<div class="block"><div class="block-label">Why</div><div class="block-body" style="color:var(--muted)">${esc(n.why||n.full||n.desc)}${n.full&&n.full.length>=170?'…':''}</div></div>`:''}${n.rep?`<div class="block"><div class="block-label">Rechecked ${esc(fmtAsOf(new Date(n.rep).toISOString())||'')}</div><div class="block-body" style="color:var(--bad)">Still open${n.repNote?': '+esc(n.repNote):'.'}</div></div>`:''}${mine&&n.key?`<div class="block"><div class="block-body" style="color:var(--muted);font-size:13px">${n.verify==='ack'?'Only you can judge this one, so checking it off clears it.':'Checking it off hides it until the '+nextUpdate()+' update, which removes it if it is fixed or brings it back if not.'}</div></div>`:''}<div class="detail-actions">${mine&&n.key?`<button class="button primary" data-check="${i}">${I('check','sm')} I did this</button>`:''}${n.doc?`<a class="button" href="${doc(n.doc)}" rel="noopener noreferrer" target="_blank">Source doc ${I('link','sm')}</a>`:''}${mine&&n.key?'':'<button class="button primary" data-detail-close>Close</button>'}</div>`,from)}
+function closeDetail(){const d=$('#detail');if(!d.classList.contains('show'))return;d.classList.remove('show');$('#backdrop').classList.remove('show');d.inert=true;$('.app').inert=false;$('.bottom-nav').inert=false;if(lastFocus&&document.contains(lastFocus))lastFocus.focus();lastFocus=null}
+document.addEventListener('click',e=>{const t=e.target;const ck=t.closest('[data-check]');if(ck){const n=NEEDS[+ck.dataset.check];if(n&&n.key){const C=getChecks(),K=window.HQ_CHECKS;C[n.key]={at:Date.now(),seen:n.src==='ledger'?(L?Date.parse(L.asOfISO):0):(Date.parse((K&&K.verifiedAtISO)||0)||0)};setChecks(C);justChecked=true;lastFocus=null;closeDetail();renderStatus()}return}const un=t.closest('[data-uncheck]');if(un){const C=getChecks();delete C[un.dataset.uncheck];setChecks(C);justChecked=true;renderStatus();return}const nd=t.closest('[data-need]');if(nd){openNeed(+nd.dataset.need,nd);return}const nav=t.closest('[data-view]');if(nav){show(nav.dataset.view);return}const card=t.closest('[data-open]');if(card){openDetail(card.dataset.open,card);return}if(t.closest('[data-detail-close]')||t.closest('#detail-close')||t.closest('#backdrop')){closeDetail();return}const f=t.closest('[data-filter]');if(f){filter=f.dataset.filter;$$('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',b===f?'true':'false'));renderGrid()}});
 $('#project-search').addEventListener('input',e=>{search=e.target.value.toLowerCase().trim();renderGrid()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail()});
-window.addEventListener('hashchange',()=>show(location.hash.slice(1),false));
+window.addEventListener('hashchange',()=>{closeDetail();show(location.hash.slice(1)||'overview',false)});
 
 // task status: loaded fresh on every open, and again when the app is reopened after 15+ minutes
-function loadLedger(){let left=2;const done=()=>{if(--left)return;L=window.HQ_LEDGER||null;ledgerAt=Date.now();renderStatus()};for(const f of ['ledger.js','checks.js']){const el=document.createElement('script');el.src=f+'?t='+Date.now();el.onload=el.onerror=()=>{el.remove();done()};document.head.appendChild(el)}}
+let sourceLedger=null,loading=false;
+function loadLedger(manual=false){
+ if(loading)return;
+ loading=true;
+ const button=$('#reload'),feedback=$('#refresh-note');
+ button.disabled=true;
+ feedback.textContent=manual?'Checking for an updated ledger…':'';
+ const tag=Date.now();
+ const getScript=file=>new Promise(resolve=>{
+  const el=document.createElement('script');
+  el.src=file+'?t='+tag;
+  const finish=ok=>{clearTimeout(timer);el.remove();resolve(ok)};
+  const timer=setTimeout(()=>finish(false),15000);
+  el.onload=()=>finish(true);el.onerror=()=>finish(false);
+  document.head.appendChild(el);
+ });
+ const prior=sourceLedger,checksBefore=window.HQ_CHECKS;
+ window.HQ_LEDGER=undefined;
+ Promise.all([getScript('ledger.js'),getScript('checks.js')]).then(([loaded,checked])=>{
+  const next=window.HQ_LEDGER;
+  const valid=loaded&&next&&Number.isFinite(Date.parse(next.asOfISO))&&
+    (!prior||Date.parse(next.asOfISO)>=Date.parse(prior.asOfISO))&&
+    Array.isArray(next.areas)&&next.areas.some(a=>a?.tasks?.length)&&
+    next.areas.every(a=>Array.isArray(a?.tasks)&&a.tasks.every(t=>t&&ORDER.includes(t.s)&&t.n&&t.c&&t.l))&&
+    (!next.blockers||(Array.isArray(next.blockers)&&next.blockers.every(b=>b&&WHO[b.who]&&typeof b.text==='string')));
+  if(valid){sourceLedger=next;ledgerAt=Date.now()}
+  const checksOK=checked&&window.HQ_CHECKS?.items;
+  if(!checksOK)window.HQ_CHECKS=checksBefore;
+  const notes=[];
+  if(!valid&&prior)notes.push('Refresh failed. Showing the previous ledger.');
+  if(!checksOK)notes.push('Item checks unavailable.');
+  if(manual&&valid&&!notes.length)notes.push(next.asOfISO===prior?.asOfISO?'No newer ledger yet.':'Latest ledger loaded.');
+  feedback.textContent=notes.join(' ');
+  $('#task-feedback').textContent=feedback.textContent;
+  // Never point an open sheet at another item after the list changes.
+  if($('#detail').classList.contains('show')&&$('#detail [data-check]'))closeDetail();
+  renderStatus();
+ }).finally(()=>{loading=false;button.disabled=false});
+}
+$('#reload').addEventListener('click',()=>loadLedger(true));
+
 
 // theme (remembered per device)
 const root=document.documentElement;
-function setTheme(light){root.classList.toggle('light',light);const m=$('meta[name="theme-color"]');if(m)m.content=light?'#eef2f3':'#0e1217'}
-setTheme(store.get('ohq-theme')==='light');
+function setTheme(light){root.classList.toggle('light',light);const m=$('meta[name="theme-color"]');if(m)m.content=light?'#f3f6fb':'#0e1217'}
+setTheme(store.get('ohq-theme')!=='dark');
 $('#theme-toggle').addEventListener('click',()=>{const l=!root.classList.contains('light');setTheme(l);store.set('ohq-theme',l?'light':'dark')});
 
 // mid-fold. Saved mode: auto (on only while the browser reports a horizontal crease), on, off.
@@ -502,9 +663,16 @@ $('#fold-toggle').addEventListener('click',()=>{mode=root.classList.contains('fo
 if(mqV&&mqV.addEventListener)mqV.addEventListener('change',applyFold);
 window.addEventListener('resize',applyFold);
 if(window.visualViewport)visualViewport.addEventListener('resize',applyFold);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)return;applyFold();if(Date.now()-ledgerAt>9e5)loadLedger()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;applyFold();if(Date.now()-ledgerAt>9e5)loadLedger();else if(sourceLedger&&!$('#detail').classList.contains('show'))renderStatus()});
 
-renderWatch();renderGrid();renderChatGPT();renderStatic();renderStatus();applyFold();loadLedger();
+renderWatch();renderGrid();renderChatGPT();renderStatic();applyFold();loadLedger();
+// A ledger can cross a cutoff while the dashboard stays open.
+let freshnessKey='';
+setInterval(()=>{
+ if(document.hidden||loading||!sourceLedger||!window.HQFreshness||$('#detail').classList.contains('show'))return;
+ const key=JSON.stringify(window.HQFreshness(Date.now(),sourceLedger.asOfISO));
+ if(freshnessKey!==key)renderStatus();
+},30000);
 const initial=location.hash.slice(1);if(VIEWS[initial])show(initial,false);
 })();
 </script>
