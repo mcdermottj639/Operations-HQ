@@ -34,7 +34,7 @@ window.HQ_DATA = {
     },
     {
       match:'card vault offer relay last result failed, usage limit reached (dec 7',
-      title:'Check the Card Vault offer relay', desc:'The last failure shown is from Dec 7.',
+      title:'Check the Card Vault offer relay', desc:'The ledger shows an earlier failure. Check the latest run.',
       steps:['Check the latest relay result in the task ledger.', 'If the result is still missing, request confirmation before relying on delivery.']
     },
     {
@@ -59,20 +59,35 @@ window.HQ_DATA = {
     }
   ],
 
+  // Counts from the Dec 16 scheduler audit. They are independent of ledger results.
+  // The pause correction is only for two exact carried records in one partial source.
+  scheduleAudit: {
+    date:'Dec 16, 2026', claude:33, duet:3,
+    snapshot:'2026-12-16T06:58:00-05:00',
+    pausedScans:[
+      {n:'Apex morning scan',c:'Mon 7:12 AM',l:'Dec 7 7:12 AM'},
+      {n:'Apex morning scan · Tue–Fri',c:'Tue–Fri 7:12 AM',l:'Dec 11 7:12 AM'}
+    ]
+  },
+
   // Recurring schedules checked Dec 16 in ChatGPT. All times ET, days Monday–Sunday.
+  // Rows with a shared key describe different duties of one recurring schedule.
   // Fixed-date pilots and reminders are outside this list. Run results are unavailable here.
   chatgpt: [
-    {n:'SEC fundamentals publisher', sub:'Mon–Sat', days:[1,1,1,1,1,1,0], time:'4:55 AM'},
-    {n:'Improve Analyze Lab', sub:'Daily from Dec 17', days:[1,1,1,1,1,1,1], time:'6:00 AM'},
+    {n:'SEC fundamentals publisher', shared:'research', sub:'Mon–Sat · shared with Apex delivery', days:[1,1,1,1,1,1,0], time:'4:55 AM'},
+    {n:'Improve Analyze Lab', sub:'Daily from Dec 17', days:[1,1,1,1,1,1,1], time:'~6:00 AM'},
+    {n:'Improve Operations HQ', shared:'hq', sub:'Daily from Dec 17 · shared with Spatial HQ', days:[1,1,1,1,1,1,1], time:'8:00 AM'},
+    {n:'Apex research delivery', shared:'research', sub:'Weekdays · shared with SEC publication', days:[1,1,1,1,1,0,0], time:'8:05 AM, 9:05 AM, 1:05 PM, 5:05 PM'},
     {n:'Business check writer', sub:'Mondays', days:[1,0,0,0,0,0,0], time:'8:45 AM'},
-    {n:'Optimize Portfolio Dashboard', sub:'Daily', days:[1,1,1,1,1,1,1], time:'10:00 AM'},
+    {n:'Optimize Portfolio Dashboard', sub:'Daily', days:[1,1,1,1,1,1,1], time:'~10:00 AM'},
     {n:'Improve Sports Hub', sub:'Daily from Dec 17', days:[1,1,1,1,1,1,1], time:'10:30 AM'},
+    {n:'Improve Spatial HQ', shared:'hq', sub:'Quest 3 · daily from Dec 17 · shared with Operations HQ', days:[1,1,1,1,1,1,1], time:'11:00 AM'},
     {n:'Upgrade Card Vault', sub:'Daily', days:[1,1,1,1,1,1,1], time:'11:15 AM'},
-    {n:'CFP saved-question review', sub:'Fridays from Dec 18', days:[0,0,0,0,1,0,0], time:'5:00 PM'},
-    {n:'Market & Trading Lab', sub:'Mon, Wed, Sat', days:[1,0,1,0,0,1,0], time:'7:00 PM'},
-    {n:'Card pricing & Buy Radar', sub:'Tue, Fri', days:[0,1,0,0,1,0,0], time:'7:00 PM'},
-    {n:'GOLF+ Putting tournaments', sub:'Daily', days:[1,1,1,1,1,1,1], time:'10:00 PM'},
-    {n:'Weekly finances update', sub:'Saturdays', days:[0,0,0,0,0,1,0], time:'8:00 AM'}
+    {n:'CFP saved-question review', sub:'Fridays from Dec 18', days:[0,0,0,0,1,0,0], time:'~5:00 PM'},
+    {n:'Market & Trading Lab', sub:'Mon, Wed, Sat', days:[1,0,1,0,0,1,0], time:'~7:00 PM'},
+    {n:'Card pricing & Buy Radar', sub:'Tue, Fri', days:[0,1,0,0,1,0,0], time:'~7:00 PM'},
+    {n:'GOLF+ Putting tournaments', sub:'Daily', days:[1,1,1,1,1,1,1], time:'~10:00 PM'},
+    {n:'Weekly finances update', sub:'Saturdays', days:[0,0,0,0,0,1,0], time:'~8:00 AM'}
   ],
   chatgptPaused: [
     'Duo fixes, Caddie & Sports Workshop (Dec 16)',
@@ -84,7 +99,7 @@ window.HQ_DATA = {
   ],
 
   milestones: [
-    {title:'Operations HQ refreshed', note:'Dec 16 · The morning ledger covered part of the schedule.'},
+    {title:'Operations HQ v3 published', note:'Dec 16 · The task ledger is still partial.'},
     {title:'Caddie HQ widget feed opened', note:'Dec 16 · Phone setup still needs a check.'},
     {title:'Spatial HQ enlarged the market controls', note:'Dec 16 · Version 2.3.9 deployed to Pages.'},
     {title:'Card Vault added a photo gallery', note:'Dec 16 · Compare inventory from saved views.'},

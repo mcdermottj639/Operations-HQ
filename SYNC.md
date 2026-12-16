@@ -25,4 +25,4 @@ An edit to the sync prompt must make that prompt shorter. Do not copy rules that
 
 ## What the page does now
 
-On a weekday, once a market task's first fire has passed, an OK from before that fire is shown as Unknown. A snapshot taken after the fire still counts. The 6:55 PM ledger is enough for the 9:10 PM publish. A snapshot older than 26 hours still marks every OK as Unknown.
+On a weekday, once a market task's first fire has passed, an OK from before that fire is shown as Unknown. A snapshot taken after the fire still counts. The site checks for a 6:55 AM source at its daily 7:10 AM Eastern publish. Evening syncs feed the next refresh. The site does not expect a second publish. A snapshot older than 26 hours still marks every OK as Unknown.
