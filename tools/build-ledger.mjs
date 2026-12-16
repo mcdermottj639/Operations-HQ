@@ -98,6 +98,21 @@ const niceName = raw => {
   return scrub(raw.replace(/\s*\([^)]*\)/g, '')).replace(/^Claude OS\s*[·•-]\s*/i, '').replace(/\s+[·•]\s*$/, '').trim();
 };
 const observations = new Map();
+// Ignore presentation differences before comparing a recurring task.
+// Keep account, region and other identity text here, even if omitted from
+// the public label. Different schedules and explicit non-ET zones stay apart.
+function observationKey(area, rawName, cadence) {
+  const name = clean(rawName)
+    .replace(/^Claude OS\s*[·•–—-]\s*/i, '')
+    .replace(/\s*\(\s*(?:nightly|daily|weekdays?|weekly|monthly|hourly|carried|every \d+ weeks?)\s*\)/gi, ' ')
+    .replace(/\s+/g, ' ').trim().toLowerCase();
+  const schedule = clean(cadence).toLowerCase()
+    .replace(/\(\s*et\s*\)|\bet\b/g, '')
+    .replace(/\s*[-–—]\s*/g, '-')
+    .replace(/\s*([,:])\s*/g, '$1')
+    .replace(/\s+/g, ' ').trim();
+  return JSON.stringify([area, name, schedule]);
+}
 for (const r of taskRows) {
   const raw = r[iN]; if (!raw) continue;
   let n = niceName(raw); if (!n) continue;
@@ -128,15 +143,15 @@ for (const r of taskRows) {
   const vRaw = iV >= 0 ? clean(r[iV]) : '';
   // A repo read can confirm that a job produced nothing, or describe an
   // unrelated commit. Neither verifies this run's output.
-  const uncertain = /\b(?:carried|partial|unverified|unknown|unrelated|unchanged|no|not|nothing|cannot|couldn't|didn't)\b/i;
+  const uncertain = /\b(?:carried|partial|unverified|unknown|unrelated|unchanged|missing|unavailable|absent|failed|no|not|nothing|cannot|couldn't|didn't)\b/i;
   const proof = /\bREADBACK\b/i.test(vRaw) && /\b(?:output|published|verified|confirmed|report|deployed|checked|passed)\b/i.test(vRaw);
-  const v = !carried && fired && proof && !uncertain.test(vRaw) ? 'yes' : 'no';
+  const v = !carried && fired && proof && !uncertain.test(vRaw.replace(/\bno errors\b/gi, '')) ? 'yes' : 'no';
   const rm = failed && clean(r[iS]).match(/(?:FAILED|ERROR)[,:]?\s*([a-z][a-z ]{3,38})/);
   const row = { n: n.slice(0, 48), c: cap(scrub(r[iC])).slice(0, 48), l, s, v };
   if (rm) row.r = scrub(rm[1]).slice(0, 40);
   // Match full source identities before display truncation and redaction.
   // Only the rows, never the matching keys, can reach the public file.
-  const key = JSON.stringify([id, raw.replace(/^Claude OS\s*[·•-]\s*/i, '').toLowerCase(), r[iC].toLowerCase()]);
+  const key = observationKey(id, raw, r[iC]);
   if (!observations.has(key)) observations.set(key, []);
   observations.get(key).push({ id, row, time: fired?.time, carried });
 }

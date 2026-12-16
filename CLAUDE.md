@@ -1,6 +1,6 @@
 # Operations HQ — working notes
 
-Read-only dashboard for Jack. Use the current Claudex ownership record. Prepare reviewed changes on isolated branches. Only the owner approves a production merge. Coordination lives in the Claudex Drive folder ("00 — Claudex coordination" and the HQ operating home doc).
+Read-only dashboard for Jack. ChatGPT (Operations Lead) owns content and design direction; Claude builds and publishes. Coordination lives in the Claudex Drive folder ("00 — Claudex coordination" and the HQ operating home doc).
 
 ## Files
 - `index.html` — page structure, rendering and interaction. The responsive v3 styles are in `dashboard.css`.
@@ -39,12 +39,12 @@ Read-only dashboard for Jack. Use the current Claudex ownership record. Prepare 
 
 ## Publishing
 - Live: https://mcdermottj639.github.io/Operations-HQ/ — GitHub Pages serves the `gh-pages` branch.
-- Publish from `main` after review and owner approval. The `Publish to gh-pages` workflow validates, then copies `main` to `gh-pages` on every push. If the copy step fails, push by hand: `git push origin main:gh-pages` (only after `node tools/validate.mjs` passes).
+- Work on `main`. The `Publish to gh-pages` workflow validates, then copies `main` to `gh-pages` on every push. If the copy step fails, push by hand: `git push origin main:gh-pages` (only after `node tools/validate.mjs` passes).
 - Confirm the `pages build and deployment` run succeeded, then load the live URL.
 
 ## Version 3
 - The overview links to filtered Claude results. The ring covers Claude only. The ChatGPT schedule is a separately dated inventory. The Tasks badge includes both lists. Reload checks the ledger and check-offs, never runs an automation. The previous ledger stays visible with a warning on refresh failure.
-- In the converter, group by source task name (ignoring the Claude OS prefix), area and cadence before display truncation. Compare Eastern fire dates. A conflicting older report must not clear a failure. Carried or ambiguous proof stays unverified. A new optional `partial` boolean records an explicitly partial ledger read and is also understood by Spatial HQ.
+- In the converter, group by area, full source identity and cadence before display truncation. Normalize the Claude OS prefix, routine frequency annotations, spacing, dashes and optional ET labels. Retain meaningful qualifiers, different times and other explicit time zones. Compare Eastern fire dates. A conflicting older report must not clear a failure. Carried or ambiguous proof stays unverified. A new optional `partial` boolean records an explicitly partial ledger read and is also understood by Spatial HQ.
 - `resolvedBlockers` is limited to exact, verified obsolete text. Changed claims must reappear. `howto` can supply a short title and description. The original report remains in the sheet. `chatgptAsOf` and `projectsAsOf` date these lists independently.
 - Before review run `node tools/validate.mjs`, `node --test tools/*.test.mjs`, and, with Playwright available, `node tools/dashboard.browser.cjs`. Use `CHROMIUM_PATH` for an existing browser binary. The browser test uses a local server and synthetic outage, recheck and stale fixtures.
 - When rebasing onto a newer refresh, regenerate from the current ledger and reconcile checks. Never roll the public snapshot back to a previous date.

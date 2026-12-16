@@ -143,3 +143,43 @@ test('a partial refresh is marked independently of the task results', () => {
   assert.equal(run([], partial).partial, true);
   assert.equal(run([]).partial, false);
 });
+
+test('display annotations and time-zone spelling cannot split a recurring task', () => {
+  const rows = [
+    task('Card Vault lab (nightly)', 'Dec 15 10:23 PM', 'FAILED', '—', 'Nightly 10:23 PM'),
+    task('Card Vault lab', 'Dec 16 1:10 AM', 'SUCCEEDED', '—', 'Nightly 10:23 PM'),
+    task('Sports Hub lab', 'Dec 14 10:52 PM', 'SUCCEEDED', '—', 'Nightly 10:52 PM ET'),
+    task('Sports Hub lab', 'Dec 15 10:52 PM', 'FAILED', '—', 'nightly   10:52 PM'),
+    task('Claude OS · Weekly sync (weekly)', 'Dec 15 5:00 PM', 'FAILED', '—', 'Mon–Fri 5:00 PM (ET)'),
+    task('Weekly sync', 'Dec 14 5:00 PM', 'SUCCEEDED', '—', 'Mon - Fri 5:00 PM')
+  ];
+  for (const list of [rows, [...rows].reverse()]) {
+    const { tasks } = run(list, partial);
+    assert.equal(tasks.length, 3);
+    assert.equal(tasks.filter(t => t.s === 'ok').length, 1);
+    assert.equal(tasks.find(t => t.s === 'ok').l, 'Dec 16 1:10 AM');
+    assert.equal(tasks.filter(t => t.s === 'fail').length, 2);
+  }
+});
+
+test('different clock times, explicit other zones and task identities stay separate', () => {
+  const cases = [
+    ['Monitor', 'Daily 7:00 AM ET'], ['Monitor', 'Daily 7:00 AM UTC'],
+    ['Monitor', 'Daily 8:00 AM ET'], ['Monitor (east)', 'Daily 7:00 AM'],
+    ['Monitor (west)', 'Daily 7:00 AM'], ['Monitor (east)', 'Fri 7:00 AM'],
+    ['Monitor ' + 'a'.repeat(50) + 'b', 'Daily 7:00 AM'],
+    ['Monitor ' + 'a'.repeat(50) + 'c', 'Daily 7:00 AM']
+  ];
+  const { tasks } = run(cases.map(([name, cadence]) => task(name, 'Dec 14 1:00 AM', 'FAILED', '—', cadence)));
+  assert.equal(tasks.length, cases.length);
+});
+
+test('no errors can accompany positive proof, but missing or failed output cannot', () => {
+  const { tasks } = run([
+    task('A', 'Dec 15 8:00 PM', 'SUCCEEDED', 'Report published (READBACK), no errors'),
+    task('B', 'Dec 15 8:00 PM', 'SUCCEEDED', 'Output missing (READBACK), no errors'),
+    task('C', 'Dec 15 8:00 PM', 'SUCCEEDED', 'Report check failed (READBACK)'),
+    task('D', 'Dec 15 8:00 PM', 'SUCCEEDED', 'No errors (READBACK)')
+  ]);
+  assert.deepEqual(tasks.map(t => t.v), ['yes','no','no','no']);
+});
