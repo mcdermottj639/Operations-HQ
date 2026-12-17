@@ -153,3 +153,18 @@ html.light .glyph.fail{color:#ba2543;background:#ffe6eb}
  .tally{padding-inline:10px;gap:5px}.tally span{white-space:nowrap}.tally small{white-space:nowrap;font-size:12px}.tally .icon{display:none}
 }
 #task-finder:focus,#g-chatgpt:focus,#inbox:focus{outline:none}
+
+/* Read-only status evidence on Overview, Tasks and the failure sheet. */
+.coverage{background:var(--warnBg);border:1px solid var(--warnLine);color:var(--warn);margin-bottom:14px;border-radius:14px;font-size:14px}
+.coverage summary{cursor:pointer;padding:12px 14px;min-height:46px}
+.coverage-body{color:var(--text);background:var(--panel);padding:14px;border-radius:0 0 14px 14px}
+.coverage-body p{margin:6px 0;color:var(--muted)}
+.coverage-body h3{margin:15px 0 6px;font-size:15px}
+.proof{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:1px;margin:12px 0;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--line)}
+.proof div{padding:9px 11px;background:var(--panel2)}
+.proof div:nth-child(5){grid-column:1/-1}
+.proof dt{font-size:12px;color:var(--muted)}
+.proof dd{margin:2px 0 0;font-size:14px;font-weight:650;overflow-wrap:anywhere}
+.proof-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.proof-links button{font-size:14px;min-height:44px}
+[data-failure] h2{overflow-wrap:anywhere}

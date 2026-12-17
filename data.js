@@ -4,7 +4,7 @@
    Dates below stay fixed until their sources are reviewed again. */
 window.HQ_DATA = {
   projectsAsOf: 'Dec 16, 2026',
-  chatgptAsOf: 'Dec 16, 2026',
+  chatgptAsOf: 'Dec 17, 2026',
   D: 'https://docs.google.com/document/d/',
 
   // Hand-kept actions need a stable key. An 'ack' check is final on this device.
@@ -70,19 +70,20 @@ window.HQ_DATA = {
     ]
   },
 
-  // Recurring schedules checked Dec 16 in ChatGPT. All times ET, days Monday–Sunday.
+  // Recurring schedules checked Dec 17 in ChatGPT. All times ET, days Monday–Sunday.
   // Rows with a shared key describe different duties of one recurring schedule.
   // Fixed-date pilots and reminders are outside this list. Run results are unavailable here.
   chatgpt: [
     {n:'SEC fundamentals publisher', shared:'research', sub:'Mon–Sat · shared with Apex delivery', days:[1,1,1,1,1,1,0], time:'4:55 AM'},
     {n:'Improve Analyze Lab', sub:'Daily from Dec 17', days:[1,1,1,1,1,1,1], time:'~6:00 AM'},
-    {n:'Improve Operations HQ', shared:'hq', sub:'Daily from Dec 17 · shared with Spatial HQ', days:[1,1,1,1,1,1,1], time:'8:00 AM'},
+    {n:'Improve Operations HQ', shared:'hq', sub:'Daily · shared with Spatial HQ and Links', days:[1,1,1,1,1,1,1], time:'8:00 AM'},
     {n:'Apex research delivery', shared:'research', sub:'Weekdays · shared with SEC publication', days:[1,1,1,1,1,0,0], time:'8:05 AM, 9:05 AM, 1:05 PM, 5:05 PM'},
     {n:'Business check writer', sub:'Mondays', days:[1,0,0,0,0,0,0], time:'8:45 AM'},
     {n:'Optimize Portfolio Dashboard', sub:'Daily', days:[1,1,1,1,1,1,1], time:'~10:00 AM'},
     {n:'Improve Sports Hub', sub:'Daily from Dec 17', days:[1,1,1,1,1,1,1], time:'10:30 AM'},
-    {n:'Improve Spatial HQ', shared:'hq', sub:'Quest 3 · daily from Dec 17 · shared with Operations HQ', days:[1,1,1,1,1,1,1], time:'11:00 AM'},
+    {n:'Improve Spatial HQ', shared:'hq', sub:'Quest 3 · daily · shared with Operations HQ and Links', days:[1,1,1,1,1,1,1], time:'11:00 AM'},
     {n:'Upgrade Card Vault', sub:'Daily', days:[1,1,1,1,1,1,1], time:'11:15 AM'},
+    {n:'Improve Links', shared:'hq', sub:'Daily · shared with Operations HQ and Spatial HQ', days:[1,1,1,1,1,1,1], time:'12:00 PM'},
     {n:'CFP saved-question review', sub:'Fridays from Dec 18', days:[0,0,0,0,1,0,0], time:'~5:00 PM'},
     {n:'Market & Trading Lab', sub:'Mon, Wed, Sat', days:[1,0,1,0,0,1,0], time:'~7:00 PM'},
     {n:'Card pricing & Buy Radar', sub:'Tue, Fri', days:[0,1,0,0,1,0,0], time:'~7:00 PM'},
