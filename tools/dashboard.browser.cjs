@@ -52,15 +52,17 @@ example.blockers=[{who:'jack',text:'Review the latest draft'}];
   }else assert.equal(+await val('.ring b'),published.areas.flatMap(a=>a.tasks).length);
   assert.match(await val('#scheduler-audit'),/33 Claude · 3 Duet/);
   assert.match(await val('#schedule-count'),/^12 schedules$/);
-  assert.equal(await at('#task-list .task').count(),14);
+  assert.equal(await at('#task-list .task').count(),15);
   assert.equal(+await val('#count-tasks'),Number(await val('.ring b'))+12);
   assert.match(await val('#task-list'),/8:05 AM, 9:05 AM, 1:05 PM, 5:05 PM/);
   assert.match(await val('#task-list'),/Improve Operations HQ8:00 AM/);
   assert.match(await val('#task-list'),/Improve Spatial HQ11:00 AM/);
+  assert.match(await val('#task-list'),/Improve Links12:00 PM/);
+  assert.match(await val('#schedule-date'),/Dec 17, 2026 · ET · 15 duties/);
   assert.match(await val('.tally'),/7:10 AM/);
   assert.equal(await at('#projects-grid [data-open]').count(),+await val('#count-projects'));
   assert.equal(await at('#needs-jack [data-need]').filter({hasText:'8bf65ea'}).count(),0);
-  for(const [width,height] of [[320,620],[390,844],[466,677],[677,466],[768,840],[960,676],[1280,800]]){
+  for(const [width,height] of [[320,690],[320,620],[390,844],[466,677],[677,466],[768,840],[960,676],[1280,800]]){
    await page.setViewportSize({width,height});
    for(const theme of ['light','dark']){
     if(await page.evaluate(()=>document.documentElement.classList.contains('light'))!==(theme==='light'))await click('#theme-toggle');

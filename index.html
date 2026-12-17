@@ -166,7 +166,7 @@ details.group{border-top:1px solid var(--line);scroll-margin-top:calc(var(--topb
 @media(max-width:339px){#tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .areas .area:last-child:nth-child(odd){grid-column:1/-1}
 </style>
-<link rel="stylesheet" href="dashboard.css?v=3">
+<link rel="stylesheet" href="dashboard.css?v=4">
 </head>
 <body>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
@@ -370,7 +370,7 @@ details.group{border-top:1px solid var(--line);scroll-margin-top:calc(var(--topb
  <div id="detail-content"></div>
 </aside>
 
-<script src="data.js?v=5"></script>
+<script src="data.js?v=6"></script>
 <script src="freshness.js?v=3"></script>
 <script>
 (()=>{'use strict';
@@ -416,7 +416,7 @@ function fmtAsOf(iso){const d=new Date(iso);if(isNaN(d))return null;const f=new 
 function allNeeds(){
  const out=[];
  if(L){
-  L.areas.forEach(a=>a.tasks.filter(t=>t.s==='fail').forEach(t=>out.push({who:'claude',title:a.name+' · '+t.n,failed:true,desc:'Last recorded result: failed'+(t.r?' ('+t.r+')':'')+'. Last fired: '+t.l+'.',chip:'Waiting on Claude',icon:'alert',steps:[],why:'Nothing for you to do. It stays marked failed until a later run is recorded as succeeded.'})));
+  L.areas.forEach(a=>a.tasks.filter(t=>t.s==='fail').forEach(t=>out.push({who:'claude',title:a.name+' · '+t.n,failed:true,task:t,desc:'Last recorded result: failed'+(t.r?' ('+t.r+')':'')+'. Last fired: '+t.l+'.',chip:'Waiting on Claude',icon:'alert',steps:[],why:'Nothing for you to do. It stays marked failed until a later run is recorded as succeeded.'})));
   (L.blockers||[]).filter(b=>!H.resolvedBlockers?.includes(b.text)).forEach(b=>{const i=b.text.indexOf(':'),sp=i>0&&i<48&&!/\d/.test(b.text[i-1]);const title=sp?b.text.slice(0,i):b.text,desc=sp?b.text.slice(i+1).trim().replace(/^./,ch=>ch.toUpperCase()):'';out.push({key:'blk-'+b.text.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,48),src:'ledger',who:b.who,carried:/\bcarried\b/i.test(b.text),title,desc,chip:WHO[b.who][0]+(b.hint&&b.who==='jack'?' · '+b.hint:''),icon:'alert',wrap:true,full:b.text,doc:'1-0NeNlO_XS-1eriou-Vb_-AhOkSfS-fiy6MThMTb_2s',...((H.howto||[]).find(h=>b.text.toLowerCase().includes(h.match))||{})})});
  }
  (H.needs||[]).forEach(n=>{if(n.hideWhenLedgerAfter&&L&&Date.parse(L.asOfISO)>Date.parse(n.hideWhenLedgerAfter))return;out.push(n)});
@@ -531,11 +531,13 @@ $('#task-search').addEventListener('input',e=>setTaskFilters(taskFilter,taskArea
 document.addEventListener('click',e=>{
  const t=e.target.closest('button');
  if(!t)return;
- const {area,drill,result,queue,clear}=t.dataset;
+ const {area,result,queue,clear}=t.dataset;
+ const drill=t.dataset.drill||t.dataset.proofFilter;
  if(queue!==undefined){$('#inbox').scrollIntoView({block:'start'});$('#inbox').focus({preventScroll:true});return}
  if(result){setTaskFilters(result,taskArea,taskSearch);return}
  if(clear!==undefined){setTaskFilters();$('#task-search').focus();return}
  if(area||drill){
+  if(t.closest('[data-failure]'))closeDetail();
   setTaskFilters(drill||'all',area==='chatgpt'?'all':area||'all');
   show('automations');
   const panel=area==='chatgpt'?$('#g-chatgpt'):$('#task-finder');
@@ -543,7 +545,39 @@ document.addEventListener('click',e=>{
  }
 });
 
+// Read the same display rows as Tasks, after stale results have been demoted.
+function evidence(t){
+ const rows=[['Schedule',t.c],['Last start',t.l],['Recorded result',ST[t.s]],['Output',VF(t)]];
+ if(t.r)rows.push(['Reason',t.r]);
+ return '<dl class="proof">'+rows.map(([label,value])=>`<div><dt>${label}</dt><dd>${esc(value)}</dd></div>`).join('')+'</dl>';
+}
+function renderNotice(tasks,c,hardStale,coverage,marketDue,asof){
+ const refresh=tasks.filter(t=>t.n==='Operations HQ site refresh');
+ const title=hardStale?'Stale ledger'+(coverage?' · Partial coverage':''):coverage?'Partial ledger':marketDue?'Later runs unconfirmed':'';
+ const copy=[
+  hardStale?'Earlier successes now show as unknown.':'',
+  hardStale?coverage:coverage.replace(/^Partial ledger\. /,''),
+  marketDue&&!hardStale?'Some market runs fall after this snapshot. Their results are unknown.':''
+ ].filter(Boolean).join(' ');
+ const links=['fail','norec'].filter(k=>c[k]).map(k=>`<button class="button" data-proof-filter="${k}">View ${c[k]} ${ST[k].toLowerCase()}</button>`).join('');
+ for(const el of [$('#stale'),$('#task-notice')]){
+  const expanded=el.querySelector('details')?.open;
+  el.innerHTML=title?`<details class="coverage" ${expanded?'open':''}>
+   <summary><strong>${title}</strong> · ${hardStale?'Check 7:10 AM ET refresh':'View evidence'}</summary>
+   <div class="coverage-body">
+    <b>Snapshot · ${esc(asof)}</b>
+    <p>${esc(copy)}</p>
+    <h3>Site refresh · daily 7:10 AM ET</h3>
+    ${refresh.length===1?evidence(refresh[0]):'<p>No unique refresh record in this snapshot.</p>'}
+    <p>Refresh only checks for a newer copy. This snapshot cannot confirm later runs.</p>
+    ${links?`<div class="proof-links">${links}</div>`:''}
+   </div></details>`:'';
+ }
+}
+
 function renderStatus(){
+ // A refresh or clock change can invalidate the evidence in an open sheet.
+ if($('#detail.show [data-failure]'))closeDetail();
  // Replay the source snapshot each time, without changing it when clocks advance.
  L=sourceLedger?JSON.parse(JSON.stringify(sourceLedger)):null;
  reconcilePauses(L);
@@ -582,9 +616,7 @@ function renderStatus(){
  $('#asof-top').textContent=gptCount+' ChatGPT schedules';
  $('#asof-rail').textContent='Task ledger · '+asof+'. Read only.';
  const coverage=L.partial&&L.asOfISO===audit?.snapshot?'Partial ledger. Five recurring entries were read this time.':L.partial?'Partial ledger. Some tasks still show earlier reports.':'';
- const note=hardStale?'Stale ledger. Prior successes now show as unknown.'+(coverage?' '+coverage:''):coverage||(marketDue?'Some market runs fall after this snapshot. Their results are unknown.':'');
- $('#stale').innerHTML=note?`<div class="notice">${I('alert')}<div>${note}</div></div>`:'';
- $('#task-notice').innerHTML=$('#stale').innerHTML;
+ renderNotice(tasks,c,hardStale,coverage,marketDue,asof);
  renderSummary(mine,c,tot);
  const label=ORDER.filter(k=>c[k]).map(k=>c[k]+' '+ST[k].toLowerCase()).join(', ');
  $('#health').innerHTML=legend(c);$('#health2').innerHTML=hbar(c,label)+legend(c);
@@ -614,7 +646,19 @@ function renderStatic(){
 function show(v,push){if(!Object.hasOwn(VIEWS,v))return;$$('.view').forEach(x=>x.classList.toggle('active',x.id==='view-'+v));$$('[data-view]').forEach(b=>{if(b.classList.contains('nav-item')||b.classList.contains('tab'))b.setAttribute('aria-current',b.dataset.view===v?'page':'false')});$('#crumb').textContent=VIEWS[v];document.title=VIEWS[v]+' · Operations HQ';const a=$('.view.active');if(a)a.scrollTop=0;window.scrollTo(0,0);if(push!==false){try{if(location.hash!=='#'+v)history.pushState(null,'','#'+v)}catch(e){}}}
 function openDetail(id,from){const p=projects.find(p=>p.id===id);if(!p)return;sheet('Handoff summary · '+(H.projectsAsOf||''),`<div class="glyph ${p.style}">${I(p.icon)}</div><h2>${esc(p.name)}</h2>${pill(p)}<p class="sub" style="margin:12px 0 18px;font-size:15px">${esc(p.summary)}</p><div class="block"><div class="block-label">Verified</div><div class="block-body">${esc(p.verified)}</div></div><div class="block"><div class="block-label">Next</div><div class="block-body">${esc(p.next)}</div></div><div class="block"><div class="block-label">Freshness</div><div class="block-body" style="color:var(--muted)">Notes checked ${esc(H.projectsAsOf)}. This project summary is updated by hand.</div></div><div class="detail-actions"><a class="button primary" href="${doc(p.doc)}" rel="noopener noreferrer" target="_blank">Open handoff ${I('link','sm')}</a><button class="button" data-detail-close>Close</button></div>`,from)}
 function sheet(label,html,from){lastFocus=from||document.activeElement;$('#detail-label').textContent=label;$('#detail-content').innerHTML=html;const d=$('#detail');$('.app').inert=true;$('.bottom-nav').inert=true;d.inert=false;d.classList.add('show');d.scrollTop=0;$('#backdrop').classList.add('show');$('#detail-close').focus()}
-function openNeed(i,from){const n=NEEDS[i];if(!n)return;const w=WHO[n.who]||WHO.third,mine=n.who==='jack',steps=n.steps||[];sheet(mine?'Needs you':'In motion',`<div class="glyph ${mine?'orange':''}">${I(n.icon||'alert')}</div><h2>${esc(n.title)}</h2><span class="pill ${w[1]}">${esc(n.chip||w[0])}</span><div class="block" style="margin-top:16px"><div class="block-label">${mine?'What to do':'Your part'}</div>${steps.length?`<ol class="steps-list">${steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:`<div class="block-body">${mine?'No steps recorded yet. Ask Claude what is needed.':'Nothing. '+esc(w[0])+'.'}</div>`}</div>${(n.why||n.full||n.desc)?`<div class="block"><div class="block-label">Why</div><div class="block-body" style="color:var(--muted)">${esc(n.why||n.full||n.desc)}${n.full&&n.full.length>=170?'…':''}</div></div>`:''}${n.rep?`<div class="block"><div class="block-label">Rechecked ${esc(fmtAsOf(new Date(n.rep).toISOString())||'')}</div><div class="block-body" style="color:var(--bad)">Still open${n.repNote?': '+esc(n.repNote):'.'}</div></div>`:''}${mine&&n.key?`<div class="block"><div class="block-body" style="color:var(--muted);font-size:13px">${n.verify==='ack'?'Only you can judge this one, so checking it off clears it.':'Checking it off hides it until the '+nextUpdate()+' update, which removes it if it is fixed or brings it back if not.'}</div></div>`:''}<div class="detail-actions">${mine&&n.key?`<button class="button primary" data-check="${i}">${I('check','sm')} I did this</button>`:''}${n.doc?`<a class="button" href="${doc(n.doc)}" rel="noopener noreferrer" target="_blank">Source doc ${I('link','sm')}</a>`:''}${mine&&n.key?'':'<button class="button primary" data-detail-close>Close</button>'}</div>`,from)}
+function openFailure(n,from){
+ const context=[fmtAsOf(L.asOfISO), L.partial?'Partial ledger':'',
+  window.HQFreshness?.(Date.now(),L.asOfISO)?.missed?'Stale ledger':''].filter(Boolean).join(' · ');
+ sheet('In motion',`<div data-failure>
+  <h2>${esc(n.title)}</h2>
+  <span class="pill bad">Failed</span> <span class="pill gray">Waiting on Claude</span>
+  <p class="sub" style="margin-top:14px">${esc(context)}</p>
+  ${evidence(n.task)}
+  <p class="sub">${esc(n.why)}</p>
+  <div class="detail-actions"><button class="button primary" data-proof-filter="fail">View all failures</button>
+  <button class="button" data-detail-close>Close</button></div></div>`,from);
+}
+function openNeed(i,from){const n=NEEDS[i];if(!n)return;if(n.failed)return openFailure(n,from);const w=WHO[n.who]||WHO.third,mine=n.who==='jack',steps=n.steps||[];sheet(mine?'Needs you':'In motion',`<div class="glyph ${mine?'orange':''}">${I(n.icon||'alert')}</div><h2>${esc(n.title)}</h2><span class="pill ${w[1]}">${esc(n.chip||w[0])}</span><div class="block" style="margin-top:16px"><div class="block-label">${mine?'What to do':'Your part'}</div>${steps.length?`<ol class="steps-list">${steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:`<div class="block-body">${mine?'No steps recorded yet. Ask Claude what is needed.':'Nothing. '+esc(w[0])+'.'}</div>`}</div>${(n.why||n.full||n.desc)?`<div class="block"><div class="block-label">Why</div><div class="block-body" style="color:var(--muted)">${esc(n.why||n.full||n.desc)}${n.full&&n.full.length>=170?'…':''}</div></div>`:''}${n.rep?`<div class="block"><div class="block-label">Rechecked ${esc(fmtAsOf(new Date(n.rep).toISOString())||'')}</div><div class="block-body" style="color:var(--bad)">Still open${n.repNote?': '+esc(n.repNote):'.'}</div></div>`:''}${mine&&n.key?`<div class="block"><div class="block-body" style="color:var(--muted);font-size:13px">${n.verify==='ack'?'Only you can judge this one, so checking it off clears it.':'Checking it off hides it until the '+nextUpdate()+' update, which removes it if it is fixed or brings it back if not.'}</div></div>`:''}<div class="detail-actions">${mine&&n.key?`<button class="button primary" data-check="${i}">${I('check','sm')} I did this</button>`:''}${n.doc?`<a class="button" href="${doc(n.doc)}" rel="noopener noreferrer" target="_blank">Source doc ${I('link','sm')}</a>`:''}${mine&&n.key?'':'<button class="button primary" data-detail-close>Close</button>'}</div>`,from)}
 function closeDetail(){const d=$('#detail');if(!d.classList.contains('show'))return;d.classList.remove('show');$('#backdrop').classList.remove('show');d.inert=true;$('.app').inert=false;$('.bottom-nav').inert=false;if(lastFocus&&document.contains(lastFocus))lastFocus.focus();lastFocus=null}
 document.addEventListener('click',e=>{const t=e.target;const ck=t.closest('[data-check]');if(ck){const n=NEEDS[+ck.dataset.check];if(n&&n.key){const C=getChecks(),K=window.HQ_CHECKS;C[n.key]={at:Date.now(),seen:n.src==='ledger'?(L?Date.parse(L.asOfISO):0):(Date.parse((K&&K.verifiedAtISO)||0)||0)};setChecks(C);justChecked=true;lastFocus=null;closeDetail();renderStatus()}return}const un=t.closest('[data-uncheck]');if(un){const C=getChecks();delete C[un.dataset.uncheck];setChecks(C);justChecked=true;renderStatus();return}const nd=t.closest('[data-need]');if(nd){openNeed(+nd.dataset.need,nd);return}const nav=t.closest('[data-view]');if(nav){show(nav.dataset.view);return}const card=t.closest('[data-open]');if(card){openDetail(card.dataset.open,card);return}if(t.closest('[data-detail-close]')||t.closest('#detail-close')||t.closest('#backdrop')){closeDetail();return}const f=t.closest('[data-filter]');if(f){filter=f.dataset.filter;$$('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',b===f?'true':'false'));renderGrid()}});
 $('#project-search').addEventListener('input',e=>{search=e.target.value.toLowerCase().trim();renderGrid()});
