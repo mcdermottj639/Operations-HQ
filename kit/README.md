@@ -29,7 +29,7 @@ const cards = closeShipped(feedCards, live);
 const waiting = waitingOnJack(items, live, feedCards);
 ```
 
-That is 12 GitHub calls each time. GitHub allows 60 an hour without a token, so every 20 minutes is fine.
+That is 16 GitHub calls each time, two for each of the eight apps. GitHub allows 60 an hour without a token, so every 20 minutes is fine.
 Store each `live` answer and pass it back as `previous`. If GitHub does not answer, the last known version stays up.
 If you trim GitHub's answers, keep these fields. Commits: `sha, parents[].sha, commit.message, commit.committer.date`. Runs: `name, head_sha, conclusion, created_at, updated_at, head_commit.message`.
 
@@ -37,7 +37,7 @@ If you trim GitHub's answers, keep these fields. Commits: `sha, parents[].sha, c
 
 | Call | You pass | You get |
 |---|---|---|
-| `liveVersions(list)` | Per app: `app`, `commits`, `runs`, and if you have them `versionText`, `previous` | Per app: `app, key, liveVersion, liveTitle, liveAt, liveUrl, state, reason, next` |
+| `liveVersions(list)` | Per app: `app`, `commits`, `runs`, and if you have them `versionText`, `previous` | Per app: `app, key, shared, liveVersion, liveTitle, liveAt, liveUrl, state, reason, next` |
 | `compare(live, test)` | One live answer and `{ version, base, ownChanges, adds }` | `result` ("same", "test is newer", "test is behind the real app" or null), `line`, `why` |
 | `jobsToday(ledger, roster, now, chatgptRuns)` | ChatGPT runs as `{ name, app, at, ok, reason }` | `line, asOfText, ran, stopped, next, noResult, byApp, stale` |
 | `closeShipped(cards, live)` | Cards as `{ app, title, state, at, build, version, note }` | The same cards with `label`, `text`, `ageLabel`, `canLead`. `leadCard(cards)` picks the top one |
@@ -53,6 +53,7 @@ If you trim GitHub's answers, keep these fields. Commits: `sha, parents[].sha, c
 | App card, second line | `liveTitle` |
 | App card, third line | `compare().line`. When the test is behind, add `why`. When it is null, show no third line |
 | While `state` is "deploying" | `reason`, such as "v337 is on its way." |
+| When `shared` is true | `SHARED_LINE` from `shared.mjs`, above the buttons |
 | When `liveVersion` is null | Only `Test v321`. Keep `reason` for Builder view |
 | Buttons | **Try test copy** and **Open real app ↗** (`liveUrl`) |
 | First screen | `jobs.line`, then `jobs.asOfText`. Tap opens Ran today, Stopped, Next up |
@@ -61,6 +62,15 @@ If you trim GitHub's answers, keep these fields. Commits: `sha, parents[].sha, c
 | Under each waiting item | "Looks good: " + `looksGood` and "Needs work: " + `needsWork` |
 
 A job in `noResult` started but saved no result. List it under Ran today with its own `text`, and leave it out of the count.
+
+## League History and Family Survivor (added Dec 23, 5:12 PM)
+
+Jack asked for both, each with a live link and a test lab. Changes to these two live apps are slow and deliberate. The labs are for playing.
+
+- Both are in `APPS` with `shared: true`, because family and friends have links to the live apps. Everything else works as for the other apps. They have no scheduled jobs, and none should be added.
+- Open the live apps only with the plain address in `liveUrl`. Never store, show or build a personal link (anything with `?u=` or `#` and a key).
+- Test copies come ready to serve, on a branch `lab/hq` in each app's own repo: a folder `lab/dist` and a `lab/README.md`. Family Survivor's is ready (commit 76692a6). League History's follows; use it once that branch exists. `version.json` names the live version and commit it was built from. Serve `index.html` as it is, in its own frame. It makes no network requests, and it works in a sandboxed frame without storage.
+- Never read from or write to either app's real data, and never send Jack's notes about them anywhere but HQ.
 
 ## Today, before and after
 

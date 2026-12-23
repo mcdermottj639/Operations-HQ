@@ -177,6 +177,30 @@ const GITHUB = {
       {"name": "pages build and deployment", "branch": "gh-pages", "sha": "03966b4bfbf75e773ad16ab95dfd8dee5b42867f", "status": "completed", "conclusion": "success", "created": "2026-12-17T20:52:34Z", "updated": "2026-12-17T20:52:34Z", "message": "Deploy production: root main@810c375"},
     ]
   },
+  league: {
+    commits: [
+      {"sha": "b62af37ff969f9e6982e5b8feb4eb453f36b0c0a", "parents": ["713fdb3b74ee55aeb6330b640d2a9f202f91c5b7"], "at": "2026-11-22T18:50:58Z", "message": "Parlay props: grade a last-name prop by the one ball carrier"},
+      {"sha": "713fdb3b74ee55aeb6330b640d2a9f202f91c5b7", "parents": ["73fccfc924a6d08aa4924468cb65c027c3132d60"], "at": "2026-11-22T17:30:18Z", "message": "Map a renamed team so the parlay payer resolves"},
+      {"sha": "73fccfc924a6d08aa4924468cb65c027c3132d60", "parents": ["8ed400ba88d82d21c70fd36373942d1ef9ae8a20"], "at": "2026-11-13T04:58:50Z", "message": "v148: start personal storyline headings with the story"},
+      {"sha": "8ed400ba88d82d21c70fd36373942d1ef9ae8a20", "parents": ["55ac478ace254329a87aa6ce692537802eacc53a"], "at": "2026-11-13T04:49:22Z", "message": "v147: memorable league stories with highlights and retained roasts"},
+    ],
+    runs: [
+      {"name": "pages build and deployment", "branch": "main", "sha": "b62af37ff969f9e6982e5b8feb4eb453f36b0c0a", "status": "completed", "conclusion": "success", "created": "2026-11-22T19:29:37Z", "updated": "2026-11-22T19:30:13Z"},
+      {"name": "pages build and deployment", "branch": "main", "sha": "713fdb3b74ee55aeb6330b640d2a9f202f91c5b7", "status": "completed", "conclusion": "success", "created": "2026-11-22T17:30:28Z", "updated": "2026-11-22T17:31:06Z"},
+      {"name": "pages build and deployment", "branch": "main", "sha": "73fccfc924a6d08aa4924468cb65c027c3132d60", "status": "completed", "conclusion": "success", "created": "2026-11-13T04:58:53Z", "updated": "2026-11-13T04:59:32Z"},
+      {"name": "pages build and deployment", "branch": "main", "sha": "8ed400ba88d82d21c70fd36373942d1ef9ae8a20", "status": "completed", "conclusion": "success", "created": "2026-11-13T04:49:25Z", "updated": "2026-11-13T04:50:06Z"},
+    ]
+  },
+  survivor: {
+    commits: [
+      {"sha": "b052c07522e0c0700f0c25d850849f806109669e", "parents": ["be18116e1955c7fa1fa4dbd5ed3c7b6cd12412b7"], "at": "2026-12-09T16:18:45Z", "message": "v95: share card names every standout winner ({pr})"},
+      {"sha": "be18116e1955c7fa1fa4dbd5ed3c7b6cd12412b7", "parents": ["71fd7ccf271ce30a389384932b21c7e73fc7d06c"], "at": "2026-11-30T16:35:18Z", "message": "v94: current win streak on the standings ({pr})"},
+    ],
+    runs: [
+      {"name": "pages build and deployment", "branch": "main", "sha": "b052c07522e0c0700f0c25d850849f806109669e", "status": "completed", "conclusion": "success", "created": "2026-12-09T16:18:48Z", "updated": "2026-12-09T16:19:24Z"},
+      {"name": "pages build and deployment", "branch": "main", "sha": "be18116e1955c7fa1fa4dbd5ed3c7b6cd12412b7", "status": "completed", "conclusion": "success", "created": "2026-11-30T16:35:21Z", "updated": "2026-11-30T16:35:47Z"},
+    ]
+  },
 };
 
 // ledger.js as published at 7:02 AM.
@@ -257,7 +281,9 @@ export const TESTS = {
   portfolio: { version: 'v336', base: '6d2db97', ownChanges: true },
   cards: { version: 'v79', base: '167897b', ownChanges: 9, adds: 'Real sales checked against saved values' },
   cfp: { version: 'v2.122.0', base: '45ed791', ownChanges: 8, adds: 'Your weakest module on the first screen' },
-  spatial: { version: 'v2.4.4', base: '73ff417', ownChanges: true, adds: 'Zoom in and return to Compare' }
+  spatial: { version: 'v2.4.4', base: '73ff417', ownChanges: true, adds: 'Zoom in and return to Compare' },
+  league: { version: 'v148', base: 'b62af37', ownChanges: true, adds: 'Power Index and regular-season records' },
+  survivor: { version: 'v95', base: 'b052c07', ownChanges: 1, adds: 'A made-up family, any week, before, during or after the games' }
 };
 
 // What HQ holds in its five places today. Ids are made up.

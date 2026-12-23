@@ -122,7 +122,7 @@ function readApp(entry) {
   const app = findApp(entry.app);
   const last = entry.previous?.liveVersion ? entry.previous : null;
   const result = more => ({
-    app: app?.app ?? entry.app, key: app?.key ?? null,
+    app: app?.app ?? entry.app, key: app?.key ?? null, shared: app?.shared ?? false,
     liveVersion: null, liveTitle: null, liveAt: null, liveUrl: app?.url ?? null,
     state: 'unknown', reason: null, next: null, liveCommit: null, main: [], ...more
   });

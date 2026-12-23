@@ -136,7 +136,7 @@ export function jobsToday(ledger, roster, now, chatgptRuns = []) {
 
   const byApp = Object.fromEntries(ROOMS.map(room => {
     const last = good.find(r => r.app === room);
-    return [room, last ? { lastRan: last.dayOnly || toIso(last.at), text: `Last ran ${when(last)}` } : { lastRan: null, text: 'No finished run yet' }];
+    return [room, last ? { lastRan: last.dayOnly || toIso(last.at), text: `Last ran ${when(last)}` } : { lastRan: null, text: list.some(j => j.app === room) ? 'No finished run yet' : 'No scheduled jobs' }];
   }));
 
   // ---- The one line for the first screen

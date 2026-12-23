@@ -9,8 +9,9 @@ const PAGES = 'pages build and deployment';
 // numbering: 'whole' is v321, 'dotted' is v2.122.0.
 // versionUrl: the small file that holds the version. Ask for it at the newest commit you
 // fetched, so a release that lands between two requests cannot look live too early.
-const app = (key, name, repo, numbering, versionFile, tests, also, { publish = PAGES, branch = 'main' } = {}) => ({
-  key, app: name, repo, numbering, tests, also, publish,
+// shared: people other than Jack use the live app.
+const app = (key, name, repo, numbering, versionFile, tests, also, { publish = PAGES, branch = 'main', shared = false } = {}) => ({
+  key, app: name, repo, numbering, tests, also, publish, shared,
   url: `https://${OWNER}.github.io/${repo}/`,
   commitsUrl: `https://api.github.com/repos/${OWNER}/${repo}/commits?per_page=60`,
   runsUrl: `https://api.github.com/repos/${OWNER}/${repo}/actions/runs?branch=${branch}&per_page=60`,
@@ -28,8 +29,13 @@ export const APPS = [
   app('cfp', 'CFP Study Lab', 'CFP-Study-Lab', 'dotted', 'sw.js', ['cfp'], [],
     { publish: 'Deploy to GitHub Pages' }),
   // Spatial HQ publishes from its gh-pages branch, so its runs are not on main.
-  app('spatial', 'Spatial HQ', 'Oculus', 'dotted', 'src/main.js', ['spatial'], [], { branch: 'gh-pages' })
+  app('spatial', 'Spatial HQ', 'Oculus', 'dotted', 'src/main.js', ['spatial'], [], { branch: 'gh-pages' }),
+  app('league', 'League History', 'League-History', 'whole', 'sw.js', ['league'], ['nectars bolonga', 'league'], { shared: true }),
+  app('survivor', 'Family Survivor', 'family-survivor', 'whole', 'index.html', ['survivor'], ['survivor pool'], { shared: true })
 ];
+
+// Jack, Dec 23: "slow and deliberate with changes" to the two apps other people have links to.
+export const SHARED_LINE = 'Other people use this app. Live changes go one at a time, each with your OK.';
 
 export const HQ_ROOM = 'HQ operations';
 export const ROOMS = [...APPS.map(a => a.app), HQ_ROOM];

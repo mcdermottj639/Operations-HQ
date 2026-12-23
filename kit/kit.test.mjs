@@ -31,16 +31,19 @@ const run = (i, conclusion = 'success', more) => ({
 const one = (app, titles, runs = [run(0)], more) => liveVersions([{ app, commits: branch(titles), runs: { workflow_runs: runs }, ...more }])[0];
 
 // ---- Live versions
-test('today’s data gives the six live versions with one plain line each', () => {
+test('today’s data gives the eight live versions with one plain line each', () => {
   assert.deepEqual(live().map(r => [r.app, r.liveVersion, r.liveTitle, r.state]), [
     ['Caddie HQ', 'v321', 'Show the GOLF+ season rank on Today and the GOLF+ screen', 'live'],
     ['Sports Hub', 'v399', 'Today no longer opens on the Eagles, plus record browsing and watchlist filters', 'live'],
     ['Portfolio', 'v335', 'Compare covered calls with holding and correct expiry metrics', 'live'],
     ['Card Vault', 'v79', 'Open in Full, compare the scan with history and try offers locally', 'live'],
     ['CFP Study Lab', 'v2.122.0', 'Full view, interactive reader and cheat sheets', 'live'],
-    ['Spatial HQ', 'v2.4.4', 'Market wall: entry-zone tag at full size; clearer footer and desk line', 'live']
+    ['Spatial HQ', 'v2.4.4', 'Market wall: entry-zone tag at full size; clearer footer and desk line', 'live'],
+    ['League History', 'v148', 'Start personal storyline headings with the story', 'live'],
+    ['Family Survivor', 'v95', 'Share card names every standout winner', 'live']
   ]);
-  assert.deepEqual(live().map(r => r.liveUrl.split('/').at(-2)), ['Golf', 'Sports-Hub', 'portfolio-dashboard', 'Ebay', 'CFP-Study-Lab', 'Oculus']);
+  assert.deepEqual(live().filter(r => r.shared).map(r => r.key), ['league', 'survivor']);
+  assert.deepEqual(live().map(r => r.liveUrl.split('/').at(-2)), ['Golf', 'Sports-Hub', 'portfolio-dashboard', 'Ebay', 'CFP-Study-Lab', 'Oculus', 'League-History', 'family-survivor']);
 });
 
 test('live time is when the publish finished, even when a later commit carried it', () => {
@@ -215,7 +218,7 @@ test('today’s line, groups and rooms', () => {
   assert.deepEqual(Object.keys(r.byApp), ROOMS);
   assert.deepEqual(Object.values(r.byApp).map(x => x.text), [
     'Last ran today, 4:49 AM', 'Last ran today, 6:23 AM', 'Last ran today, 6:41 AM', 'Last ran Dec 12, 9:05 AM',
-    'Last ran today, 1:13 AM', 'Last ran today, 3:34 AM', 'Last ran today, 6:12 AM'
+    'Last ran today, 1:13 AM', 'Last ran today, 3:34 AM', 'No scheduled jobs', 'No scheduled jobs', 'Last ran today, 6:12 AM'
   ]);
   assert.doesNotMatch(words(r), /unconfirmed|unverified|unknown|invalid|undefined|NaN/i);
 });
@@ -424,7 +427,7 @@ test('a card turns old after 48 hours', () => {
 test('names, times and plain lines', () => {
   for (const [name, key] of [['Analyze', 'portfolio'], ['Portfolio Dashboard', 'portfolio'], ['Play Links', 'caddie'], ['caddie/golfplus', 'caddie'], ['Ebay', 'cards'], ['oculus', 'spatial']]) assert.equal(findApp(name).key, key);
   assert.equal(findApp('HQ operations'), null);
-  assert.equal(APPS.length, 6);
+  assert.equal(APPS.length, 8);
   assert.match(findApp('cards').versionUrl('abc1234'), /\/Ebay\/abc1234\/docs\/sw\.js$/);
   assert.match(findApp('spatial').runsUrl, /branch=gh-pages/);
   assert.deepEqual([clock(0), clock(720), clock(775)], ['12:00 AM', '12:00 PM', '12:55 PM']);

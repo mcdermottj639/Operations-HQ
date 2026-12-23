@@ -5,7 +5,7 @@ import { CARDS, CHATGPT_RUNS, LEDGER, NOW, TESTS, WAITING, allApps } from './fix
 import { compare, liveVersions } from './live-versions.mjs';
 import { jobsToday } from './jobs-today.mjs';
 import { waitingOnJack } from './waiting.mjs';
-import { clock, dayText, eastern, whenText } from './shared.mjs';
+import { SHARED_LINE, clock, dayText, eastern, whenText } from './shared.mjs';
 
 const here = name => fileURLToPath(new URL(name, import.meta.url));
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -24,7 +24,8 @@ function appCard(live, lastRan) {
   return `<article class="card">
 <header><h3>${esc(live.app)}</h3><p class="versions">Live ${esc(live.liveVersion)} · Test ${esc(test.version)}</p></header>
 <p>${esc(live.liveTitle)}</p>
-<p class="quiet">${esc(liveSince(live.liveAt))} · Jobs ${esc(lastRan[0].toLowerCase() + lastRan.slice(1))}</p>
+<p class="quiet">${esc(liveSince(live.liveAt))} · ${esc(lastRan.startsWith('Last') ? 'Jobs l' + lastRan.slice(1) : lastRan)}</p>
+${live.shared ? `<p class="quiet"><b>${esc(SHARED_LINE)}</b></p>` : ''}
 ${line ? `<p class="${behind ? 'behind' : 'adds'}">${esc(behind ? `${line}. ${why}` : line)}</p>` : ''}
 ${buttons(live.app, live.key, live.liveUrl)}
 </article>`;
