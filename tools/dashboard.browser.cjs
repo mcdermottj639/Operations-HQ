@@ -135,8 +135,11 @@ example.blockers=[{who:'jack',text:'Review the latest draft'}];
   await at('#needs-done .undo').waitFor();
   snapshot={...example,asOfISO:'2026-12-16T08:25:00-05:00'};
   await refresh();
-  assert.match(await val('#needs-jack'),/Still open/);
-  await click('#needs-jack [data-check]');await click('#needs-done .undo');
+  // A newer snapshot still predates the check. Repeating a blocker proves nothing.
+  assert.doesNotMatch(await val('#needs-jack'),/Review the latest draft|Still open/);
+  assert.match(await val('#needs-done'),/Review the latest draft/);
+  await click('#needs-done .undo');
+  assert.match(await val('#needs-jack'),/Review the latest draft/);
   assert.doesNotMatch(await val('#needs-jack'),/Still open/);
   snapshot=null;await refresh();
   assert.match(await val('#refresh-note'),/previous ledger/);
