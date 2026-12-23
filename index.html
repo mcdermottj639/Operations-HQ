@@ -415,15 +415,22 @@ const legend=c=>`<div class="legend">${ORDER.filter(k=>c[k]).map(k=>`<span><i cl
 const WHO={jack:['Waiting on you','amber'],claude:['Waiting on Claude','gray'],chatgpt:['Waiting on ChatGPT','gray'],third:['Waiting on a third party','gray']};
 
 function fmtAsOf(iso){const d=new Date(iso);if(isNaN(d))return null;const f=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(d);return f+' ET'}
-// Carry markers describe the report, never the identity of the underlying action.
-const plainAction=text=>text
- .replace(/^\s*(?:carried(?: forward)?|earlier report)\s*[:·—-]\s*/i,'')
- .replace(/[,;]\s*carried(?: forward)?(?=\s*\)\s*\.?$)/i,'')
- .replace(/(?:[,;·—\s]+carried(?: forward)?|\(\s*carried(?: forward)?\s*\))\s*\.?$/i,'').trim();
+// Carry markers, source notes and status tails describe the report, never the action. The ledger rewords
+// them at almost every update: "(SCHEDULER, read 10:55 PM); no run since; next run Dec 24", "; Oculus open".
+// Drop only these known forms. A date in a note, or any other added words, can be a new request and stays.
+const sourceNote=/\s*\((?=[^()]*\b(?:SCHEDULER|READBACK|carried|handoff)\b)(?![^()]*\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d)[^()]*\)/gi;
+const statusTail=/;\s*(?:next (?:run|slot)\b[^;]*|no run since[^;]*|[A-Z][\w-]*(?: (?:draft|main|PRs?))?,?(?: and)? open|[A-Z][\w-]* main moved to [0-9a-f]{6,})\s*\.?\s*$/i;
+function plainAction(text){
+ let out=text
+  .replace(/^\s*(?:carried(?: forward)?|earlier report)\s*[:·—-]\s*/i,'')
+  .replace(sourceNote,'')
+  .replace(/(?:[,;·—\s]+carried(?: forward)?|\(\s*carried(?: forward)?\s*\))\s*\.?$/i,'').trim();
+ while(statusTail.test(out))out=out.replace(statusTail,'').trim();
+ return out;
+}
 const words=text=>text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const oldBlockerKey=text=>'blk-'+text.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,48);
 // Only known equivalents share an ID. Never key by project, title or the first 48 characters.
-const relayId='action:card-vault-offer-relay:2026-12-14T23:06-05:00';
 const questAliases=[
  'Spatial HQ: headset comfort and saved layouts not verified on the Quest 3',
  'Spatial HQ: check headset comfort and saved layouts on Quest 3',
@@ -435,10 +442,9 @@ function blockerIdentity(b){
  const explicit=typeof b.key==='string'&&b.key.trim();
  const key=explicit?'event:'+JSON.stringify([b.key,b.occurrence??null]):
   quest?'action:quest-comfort-layout':
-  normal==='card vault offer relay last run dec 14 11 06 pm failed usage limit reached scheduler'?relayId:
   'text:'+text.toLowerCase().replace(/\s+/g,' ').replace(/\.$/,'');
  const aliases=explicit?[]:[b.text,text,...(quest?questAliases:[])];
- return {key,legacy:[...new Set(aliases.map(oldBlockerKey))],quest};
+ return {key,action:text,legacy:[...new Set(aliases.map(oldBlockerKey))],quest};
 }
 function allNeeds(){
  const out=[],incidents=new Set(),identities=new Set();
@@ -484,42 +490,8 @@ function setChecks(checks){
  $('#check-feedback').textContent=saved?'':'Could not save this change. Allow storage on this device and try again.';
  return saved;
 }
-// Only safe, reviewed names leave this page. Never export an untrusted title or raw ledger key.
-const receiptNames=new Map([
- ['hq-duo',['hq-duo','Check Operations HQ on Duo']],
- ['action:quest-comfort-layout',['action:quest-comfort-layout','Check Quest comfort and saved layouts']],
- [relayId,[relayId,'Card Vault offer relay · Dec 14']]
-]);
-receiptNames.set('blk-card-vault-offer-relay-last-run-dec-14-11-06-pm-',receiptNames.get(relayId));
-for(const alias of questAliases)receiptNames.set(oldBlockerKey(alias),receiptNames.get('action:quest-comfort-layout'));
 const validTime=at=>Number.isSafeInteger(at)&&at>0&&at<=Date.now();
 const isReceipt=c=>validTime(c?.at)||validTime(c?.rep);
-async function exportChecks(){
- const feedback=$('#check-feedback');
- try{
-  const records=new Map();
-  for(const [key,c] of Object.entries(getChecks())){
-   if(!isReceipt(c))continue;
-   let [id,title]=receiptNames.get(key)||[];
-   if(!id){
-    const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key));
-    id='local-'+Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('');
-    title='Other device check';
-   }
-   const at=validTime(c.at)?c.at:null;
-   if(!records.has(id)||at>records.get(id).at)records.set(id,{id,title,at});
-  }
-  if(!records.size){feedback.textContent='No saved checks to export.';return}
-  const blob=new Blob([JSON.stringify({format:'operations-hq-receipts-v1',rows:[...records.values()]})],{type:'application/json'});
-  const file=document.createElement('a');
-  file.href=URL.createObjectURL(blob);file.download='Operations-HQ-Checks.json';
-  document.body.append(file);file.click();file.remove();
-  setTimeout(()=>URL.revokeObjectURL(file.href),60000);
- }catch{feedback.textContent='Download failed. Your local checks have not changed.'}
-}
-$('#needs-done').addEventListener('click',event=>{
- if(event.target.closest('[data-export-checks]'))exportChecks();
-});
 function nextUpdate(){return '7:10 AM'}
 let justChecked=false;
 function sortNeeds(all){
@@ -534,13 +506,13 @@ function sortNeeds(all){
   // Migrate only unambiguous legacy matches. Old rep-only records lost the actual check time.
   const legacy=n.legacy?.find(k=>uses.get(k)===1&&isReceipt(C[k]));
   if(!C[n.key]&&legacy){
-   C[n.key]={...C[legacy],title:n.title};
+   C[n.key]={...C[legacy],title:n.action||n.title};
    delete C[legacy];
    migrated=true;
   }
   const c=isReceipt(C[n.key])?C[n.key]:null;
   if(!c){if(sv?.state!=='resolved')mine.push(n);continue}
-  if(!c.title){c.title=n.title;migrated=true}
+  if(!c.title){c.title=n.action||n.title;migrated=true}
   const at=Date.parse(sv?.atISO);
   // Only a newer, item-specific check with actual evidence can require a follow-up.
   if(sv?.state==='open'&&typeof sv.note==='string'&&sv.note.trim()&&at<=Date.now()&&
@@ -550,9 +522,12 @@ function sortNeeds(all){
   waiting.push({key:n.key,title:c.title,at:c.at,follow:!!n.rep});
   shown.add(n.key);
  }
- // Keep the undo path even when a source disappears or resolves the item.
+ // Keep the undo path when a source drops or resolves the item, for 30 days. This is not an archive.
+ const old=Date.now()-30*864e5;
  for(const [key,c] of Object.entries(C)){
-  if(!shown.has(key)&&isReceipt(c))waiting.push({key,title:c.title||receiptNames.get(key)?.[1]||'Earlier device check',at:c.at});
+  if(shown.has(key)||!isReceipt(c))continue;
+  if(Math.max(c.at||0,c.rep||0)<old){delete C[key];migrated=true;continue}
+  waiting.push({key,title:c.title||'Earlier device check',at:c.at});
  }
  if(migrated)setChecks(C);
  waiting.sort((a,b)=>(b.at||0)-(a.at||0));
@@ -703,7 +678,7 @@ function renderStatus(){
  $('#needs-jack').innerHTML=mine.length?queueRows(mine,'mine',3):`<div class="quiet">${!L?'Task ledger unavailable.':waiting.length?'All checked off.':'Nothing is waiting on you.'}</div>`;
  $('#needs-count').textContent=mine.length+' open';$('#needs-count').className='pill '+(mine.length?'amber':'teal');
  $('#others-count').textContent=other.length+' open';
- $('#needs-done').innerHTML=waiting.length?`<details class="more" data-list="done" ${justChecked||expandedLists.has('done')?'open':''}><summary>Checked off (${waiting.length})</summary><div class="fold" style="padding-bottom:4px">${waiting.map(receipt).join('')}<button class="button" data-export-checks>Export checks</button><p class="sub">Downloads a JSON file of your checks on this device. Nothing is uploaded.</p></div></details>`:'';
+ $('#needs-done').innerHTML=waiting.length?`<details class="more" data-list="done" ${justChecked||expandedLists.has('done')?'open':''}><summary>Checked off (${waiting.length})</summary><div class="fold" style="padding-bottom:4px">${waiting.map(receipt).join('')}</div></details>`:'';
  justChecked=false;
  $('#duo-state').textContent=waiting.some(n=>n.key==='hq-duo')?'Checked on this device':'Device check';
  $('#needs-other').innerHTML=queueRows(other,'other',4);
@@ -783,7 +758,7 @@ document.addEventListener('click',e=>{const t=e.target;const ck=t.closest('[data
   const n=NEEDS[+ck.dataset.check];
   if(n?.key&&n.who==='jack'){
    const C=getChecks();
-   C[n.key]={at:Date.now(),title:n.title};
+   C[n.key]={at:Date.now(),title:n.action||n.title};
    justChecked=setChecks(C);
    lastFocus=null;closeDetail();renderStatus();
   }

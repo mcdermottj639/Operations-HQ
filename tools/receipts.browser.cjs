@@ -38,9 +38,17 @@ const data={needs:[{key:'probe',title:'Check demo output',who:'jack',verify:{tes
   await p.goto('http://127.0.0.1/');await wait();
   assert.doesNotMatch(await active(),/relay/i);
   assert.equal(await p.locator('#needs-other [data-need]').filter({hasText:'Offer relay'}).count(),1);
-  ledger.blockers.push({...duplicate,text:duplicate.text+' Check delivery.'});
-  await refresh();assert.match(await active(),/Check delivery/);
-  ledger.blockers.pop();await refresh();
+  for(const tail of ['; next run Dec 21 11:00 PM','; no run since; next run Dec 24 11:02 PM']){
+   ledger.blockers[0]={...duplicate,text:duplicate.text+tail};
+   await refresh();assert.doesNotMatch(await active(),/relay/i,'a status tail is still the failed task above');
+  }
+  ledger.blockers[0]=duplicate;
+  for(const more of [' Check delivery.','; approve the new sender']){
+   ledger.blockers.push({...duplicate,text:duplicate.text+more});
+   await refresh();assert.match(await active(),/Check delivery|approve the new sender/,'added words can be a new request');
+   ledger.blockers.pop();
+  }
+  await refresh();
   await check('Spatial HQ');await check(draft.text);await check('Check demo output');await check('Confirm on device');
   assert.equal(Object.keys(await entries()).length,4);
   ledger.asOfISO=stamp('08:00');await reload();
@@ -54,7 +62,17 @@ const data={needs:[{key:'probe',title:'Check demo output',who:'jack',verify:{tes
   ledger.blockers=[{...device,text:'Spatial HQ: check headset comfort and saved layouts on Quest 3 (carried)'},{...draft,text:'Carried: Review this draft'},draft];
   await refresh();assert.match(await active(),/All checked off/);
   assert.equal(Object.keys(await entries()).length,4);
-  console.log('PASS matching failure, separate instructions, later replay, missing source, carried text and alias');
+  // The tails the real ledger put on this one item between Dec 17 and Dec 23 2026.
+  for(const tail of ['; Oculus draft open','; Oculus open','; Oculus PRs, and open','; Oculus main moved to f9e3dc2',' (SCHEDULER, re-read this run); no run since']){
+   ledger.blockers=[{...device,text:device.text+tail},draft];
+   await refresh();assert.match(await active(),/All checked off/,tail);
+  }
+  assert.equal(Object.keys(await entries()).length,4);
+  // A date inside a note names a new occurrence, so it is a new item.
+  ledger.blockers=[{...draft,text:'Review this draft (Dec 18 9:00 AM ET, SCHEDULER)'},draft];
+  await refresh();assert.match(await active(),/Review this draft/);
+  ledger.blockers=[device,draft];await refresh();
+  console.log('PASS matching failure, separate instructions, later replay, missing source, carried text, status tails and alias');
   const verify=(time,note)=>{checks.items.probe={atISO:stamp(time),state:'open',note}};
   checks.verifiedAtISO=stamp('19:30');
   for(const [time,note] of [['18:59','Old evidence'],['19:00','Same minute'],['19:03',''],['21:00','Future evidence']]){
@@ -81,30 +99,14 @@ const data={needs:[{key:'probe',title:'Check demo output',who:'jack',verify:{tes
   await migrate({[oldKey(device.text)]:{rep:Date.parse(stamp('09:20'))},'hq-duo':{at:Date.parse(stamp('11:00')),seen:0}});
   assert.doesNotMatch(await active(),/Spatial HQ|Confirm on device/);
   assert.match(await history(),/Earlier check/);
-  await migrate({
-   [oldKey(device.text)]:{rep:Date.parse(stamp('09:20'))},
-   [oldKey(duplicate.text)]:{at:Date.parse(stamp('08:50'))},
-   'hq-duo':{at:Date.parse(stamp('11:00'))},
-   'blk-private-heading':{title:'Do not export this text',at:Date.parse(stamp('11:01'))},
-   'malformed':{title:'Invalid entry'}
-  });
-  const prior=await entries();
-  await p.locator('#needs-done summary').click();
-  const download=p.waitForEvent('download');
-  await p.locator('[data-export-checks]').click();
-  const file=await download;
-  assert.equal(file.suggestedFilename(),'Operations-HQ-Checks.json');
-  const text=require('node:fs').readFileSync(await file.path(),'utf8');
-  assert.doesNotMatch(text,/Do not export|private-heading|SCHEDULER|Invalid entry/);
-  const exported=JSON.parse(text);
-  assert.equal(exported.format,'operations-hq-receipts-v1');
-  assert.equal(exported.rows.length,4);
-  assert.equal(exported.rows.find(r=>r.id==='action:quest-comfort-layout').at,null);
-  assert.equal(exported.rows.find(r=>r.id==='hq-duo').at,Date.parse(stamp('11:00')));
-  assert.ok(exported.rows.find(r=>r.id==='action:card-vault-offer-relay:2026-12-14T23:06-05:00'));
-  assert.ok(exported.rows.some(r=>/^local-[a-f0-9]{64}$/.test(r.id)));
-  assert.deepEqual(await entries(),prior);
-  console.log('PASS explicit local export, historical records, opaque unknown IDs and no raw text');
+  // Receipts for items that are gone stay for 30 days, then leave. A listed item keeps its receipt.
+  const day=864e5,at=Date.parse(stamp('20:00'));
+  await migrate({'text:gone lately':{title:'Gone lately',at:at-29*day},'text:gone long ago':{title:'Gone long ago',at:at-31*day},
+   'text:review this draft':{title:draft.text,at:at-90*day},'malformed':{title:'Invalid entry'}});
+  assert.match(await history(),/Gone lately/);assert.doesNotMatch(await history(),/Gone long ago|Invalid entry/);
+  assert.match(await history(),/Review this draft/);
+  assert.equal((await entries())['text:gone long ago'],undefined);
+  console.log('PASS earlier receipts and the 30-day limit');
   const prefix='This is a repeated heading longer than a legacy ledger key. ';
   ledger.blockers=['first','second'].map(k=>({who:'jack',text:prefix+k}));
   await migrate({[oldKey(prefix)]:{at:Date.parse(stamp('08:05'))}});
