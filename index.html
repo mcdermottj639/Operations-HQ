@@ -155,6 +155,7 @@ details.group{border-top:1px solid var(--line);scroll-margin-top:calc(var(--topb
 .trow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed var(--line)}.sdot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}.trow-copy{flex:1;min-width:0}.trow-name{font-size:14px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.trow-cad{font-size:12px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.trow-last{font-size:12px;font-weight:650;color:var(--muted);white-space:nowrap;flex:none;text-align:right}.trow-last.norec{color:var(--warn)}.trow-last.fail{color:var(--bad)}
 .row-title.wrap{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3}
 .row.split{padding:0;gap:4px}.row-main{display:flex;align-items:center;gap:12px;flex:1;min-width:0;padding:11px 0;min-height:56px}.row-main:hover .row-title{color:var(--accent)}
+#check-feedback:empty{display:none}#check-feedback{font-size:13px;color:var(--bad)}
 .row-meta .pill{max-width:100%;overflow:hidden;text-overflow:ellipsis;display:inline-block}
 .chk{width:44px;height:44px;border-radius:50%;border:2px solid var(--soft);display:grid;place-items:center;flex:none;color:var(--line);margin-left:4px;transition:border-color .15s,color .15s}.chk .icon{width:20px;height:20px;stroke-width:2.6}.chk:hover,.chk:focus-visible{border-color:var(--accent);color:var(--accent)}
 .undo{font-size:13px;font-weight:700;color:var(--accent);min-height:40px;padding:0 6px;flex:none}
@@ -236,6 +237,7 @@ details.group{border-top:1px solid var(--line);scroll-margin-top:calc(var(--topb
     <section class="panel" id="inbox" tabindex="-1"><div class="panel-pad">
      <div class="panel-head"><h2>Needs you</h2><span class="pill amber" id="needs-count"></span></div>
      <div id="needs-jack"></div>
+     <div id="check-feedback" role="status" class="row-meta"></div>
      <div id="needs-done"></div>
     </div></section>
     <section class="panel"><div class="panel-pad">
@@ -413,37 +415,153 @@ const legend=c=>`<div class="legend">${ORDER.filter(k=>c[k]).map(k=>`<span><i cl
 const WHO={jack:['Waiting on you','amber'],claude:['Waiting on Claude','gray'],chatgpt:['Waiting on ChatGPT','gray'],third:['Waiting on a third party','gray']};
 
 function fmtAsOf(iso){const d=new Date(iso);if(isNaN(d))return null;const f=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(d);return f+' ET'}
+// Carry markers describe the report, never the identity of the underlying action.
+const plainAction=text=>text
+ .replace(/^\s*(?:carried(?: forward)?|earlier report)\s*[:·—-]\s*/i,'')
+ .replace(/[,;]\s*carried(?: forward)?(?=\s*\)\s*\.?$)/i,'')
+ .replace(/(?:[,;·—\s]+carried(?: forward)?|\(\s*carried(?: forward)?\s*\))\s*\.?$/i,'').trim();
+const words=text=>text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const oldBlockerKey=text=>'blk-'+text.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,48);
+// Only known equivalents share an ID. Never key by project, title or the first 48 characters.
+const relayId='action:card-vault-offer-relay:2026-12-14T23:06-05:00';
+const questAliases=[
+ 'Spatial HQ: headset comfort and saved layouts not verified on the Quest 3',
+ 'Spatial HQ: check headset comfort and saved layouts on Quest 3',
+ 'Spatial HQ: Quest 3 headset comfort and saved layouts still need verification'
+];
+function blockerIdentity(b){
+ const text=plainAction(b.text),normal=words(text);
+ const quest=questAliases.some(t=>words(t)===normal);
+ const explicit=typeof b.key==='string'&&b.key.trim();
+ const key=explicit?'event:'+JSON.stringify([b.key,b.occurrence??null]):
+  quest?'action:quest-comfort-layout':
+  normal==='card vault offer relay last run dec 14 11 06 pm failed usage limit reached scheduler'?relayId:
+  'text:'+text.toLowerCase().replace(/\s+/g,' ').replace(/\.$/,'');
+ const aliases=explicit?[]:[b.text,text,...(quest?questAliases:[])];
+ return {key,legacy:[...new Set(aliases.map(oldBlockerKey))],quest};
+}
 function allNeeds(){
- const out=[];
+ const out=[],incidents=new Set(),identities=new Set();
  if(L){
-  L.areas.forEach(a=>a.tasks.filter(t=>t.s==='fail').forEach(t=>out.push({who:'claude',title:a.name+' · '+t.n,failed:true,task:t,desc:'Last recorded result: failed'+(t.r?' ('+t.r+')':'')+'. Last fired: '+t.l+'.',chip:'Waiting on Claude',icon:'alert',steps:[],why:'Nothing for you to do. It stays marked failed until a later run is recorded as succeeded.'})));
-  (L.blockers||[]).filter(b=>!H.resolvedBlockers?.includes(b.text)).forEach(b=>{const i=b.text.indexOf(':'),sp=i>0&&i<48&&!/\d/.test(b.text[i-1]);const title=sp?b.text.slice(0,i):b.text,desc=sp?b.text.slice(i+1).trim().replace(/^./,ch=>ch.toUpperCase()):'';out.push({key:'blk-'+b.text.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,48),src:'ledger',who:b.who,carried:/\bcarried\b/i.test(b.text),title,desc,chip:WHO[b.who][0]+(b.hint&&b.who==='jack'?' · '+b.hint:''),icon:'alert',wrap:true,full:b.text,doc:'1-0NeNlO_XS-1eriou-Vb_-AhOkSfS-fiy6MThMTb_2s',...((H.howto||[]).find(h=>b.text.toLowerCase().includes(h.match))||{})})});
+  L.areas.forEach(a=>a.tasks.filter(t=>t.s==='fail').forEach(t=>{
+   const report=words([a.name,t.n,'last run',t.l,'failed',t.r||''].join(' '));
+   if(t.l){incidents.add(report);incidents.add(report+' scheduler')}
+   out.push({who:'claude',title:a.name+' · '+t.n,failed:true,task:t,desc:'Last recorded result: failed'+(t.r?' ('+t.r+')':'')+'. Last fired: '+t.l+'.',chip:'Waiting on Claude',icon:'alert',steps:[],why:'Nothing for you to do. It stays marked failed until a later run is recorded as succeeded.'});
+  }));
+  for(const b of L.blockers||[]){
+   // A matching report alone belongs to the failed task. Preserve additional instructions.
+   if(H.resolvedBlockers?.includes(b.text)||incidents.has(words(plainAction(b.text))))continue;
+   const identity=blockerIdentity(b),rowKey=JSON.stringify([b.who,identity.key]);
+   if(identities.has(rowKey))continue;
+   identities.add(rowKey);
+   const i=b.text.indexOf(':'),sp=i>0&&i<48&&!/\d/.test(b.text[i-1]);
+   const title=sp?b.text.slice(0,i):b.text,desc=sp?b.text.slice(i+1).trim().replace(/^./,ch=>ch.toUpperCase()):'';
+   const guide=(H.howto||[]).find(h=>b.text.toLowerCase().includes(h.match));
+   out.push({...identity,src:'ledger',who:b.who,carried:/\bcarried\b/i.test(b.text),title,desc,
+    chip:WHO[b.who][0]+(b.hint&&b.who==='jack'?' · '+b.hint:''),icon:'alert',wrap:true,full:b.text,
+    doc:'1-0NeNlO_XS-1eriou-Vb_-AhOkSfS-fiy6MThMTb_2s',
+    ...(identity.quest?{steps:['Check headset comfort on Quest 3.', 'Reopen your saved layout and confirm the panels stay in place.']}:guide||{})});
+  }
  }
  (H.needs||[]).forEach(n=>{if(n.hideWhenLedgerAfter&&L&&Date.parse(L.asOfISO)>Date.parse(n.hideWhenLedgerAfter))return;out.push(n)});
  return out;
 }
 let NEEDS=[];
 const nrow=n=>{const w=WHO[n.who]||WHO.third,i=NEEDS.indexOf(n),can=n.who==='jack'&&n.key;const chip=n.rep?`<span class="pill bad">Still open · ${esc((fmtAsOf(new Date(n.rep).toISOString())||'').replace(' ET',''))}</span>`:esc((n.carried?"Earlier report · ":"")+(n.chip||w[0]));return `<div class="row split"><button class="row-main" data-need="${i}" aria-label="${esc(n.title)}: what to do"><div class="glyph ${n.failed?'fail':n.who==='jack'?'orange':''}">${I(n.icon||'alert')}</div><div class="row-copy"><div class="row-title${n.wrap?' wrap':''}">${esc(n.title)}</div>${n.desc?`<div class="row-desc">${esc(n.desc)}</div>`:''}<div class="row-meta">${chip}</div></div></button>${can?`<button class="chk" data-check="${i}" aria-label="Mark done: ${esc(n.title)}">${I('check')}</button>`:`<span class="row-end">${I('chev')}</span>`}</div>`};
-// check-offs live on this device. A check is a claim: the next update verifies it, then the item is removed or comes back.
-const getChecks=()=>{try{return JSON.parse(store.get('ohq-checks')||'{}')||{}}catch(e){return {}}},setChecks=c=>store.set('ohq-checks',JSON.stringify(c));
+// Local receipts survive missing, delayed and partial reports. They are not proof of a successful job.
+const CHECKS_KEY='ohq-checks';
+function getChecks(){
+ try{
+  const raw=JSON.parse(store.get(CHECKS_KEY)||'{}');
+  if(raw&&typeof raw==='object'&&!Array.isArray(raw))return Object.assign(Object.create(null),raw);
+ }catch{}
+ return Object.create(null);
+}
+function setChecks(checks){
+ const serialized=JSON.stringify(checks);
+ store.set(CHECKS_KEY,serialized);
+ const saved=store.get(CHECKS_KEY)===serialized;
+ $('#check-feedback').textContent=saved?'':'Could not save this change. Allow storage on this device and try again.';
+ return saved;
+}
+// Only safe, reviewed names leave this page. Never export an untrusted title or raw ledger key.
+const receiptNames=new Map([
+ ['hq-duo',['hq-duo','Check Operations HQ on Duo']],
+ ['action:quest-comfort-layout',['action:quest-comfort-layout','Check Quest comfort and saved layouts']],
+ [relayId,[relayId,'Card Vault offer relay · Dec 14']]
+]);
+receiptNames.set('blk-card-vault-offer-relay-last-run-dec-14-11-06-pm-',receiptNames.get(relayId));
+for(const alias of questAliases)receiptNames.set(oldBlockerKey(alias),receiptNames.get('action:quest-comfort-layout'));
+const validTime=at=>Number.isSafeInteger(at)&&at>0&&at<=Date.now();
+const isReceipt=c=>validTime(c?.at)||validTime(c?.rep);
+async function exportChecks(){
+ const feedback=$('#check-feedback');
+ try{
+  const records=new Map();
+  for(const [key,c] of Object.entries(getChecks())){
+   if(!isReceipt(c))continue;
+   let [id,title]=receiptNames.get(key)||[];
+   if(!id){
+    const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key));
+    id='local-'+Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('');
+    title='Other device check';
+   }
+   const at=validTime(c.at)?c.at:null;
+   if(!records.has(id)||at>records.get(id).at)records.set(id,{id,title,at});
+  }
+  if(!records.size){feedback.textContent='No saved checks to export.';return}
+  const blob=new Blob([JSON.stringify({format:'operations-hq-receipts-v1',rows:[...records.values()]})],{type:'application/json'});
+  const file=document.createElement('a');
+  file.href=URL.createObjectURL(blob);file.download='Operations-HQ-Checks.json';
+  document.body.append(file);file.click();file.remove();
+  setTimeout(()=>URL.revokeObjectURL(file.href),60000);
+ }catch{feedback.textContent='Download failed. Your local checks have not changed.'}
+}
+$('#needs-done').addEventListener('click',event=>{
+ if(event.target.closest('[data-export-checks]'))exportChecks();
+});
 function nextUpdate(){return '7:10 AM'}
 let justChecked=false;
 function sortNeeds(all){
- const S=(window.HQ_CHECKS&&window.HQ_CHECKS.items)||{},sAt=Date.parse((window.HQ_CHECKS&&window.HQ_CHECKS.verifiedAtISO)||0)||0,lAt=L?Date.parse(L.asOfISO):0;
- const C=getChecks(),mine=[],other=[],waiting=[],seen={};
+ const S=window.HQ_CHECKS?.items||{},C=getChecks(),mine=[],other=[],waiting=[];
+ const uses=new Map();
+ for(const n of all)for(const key of n.legacy||[])uses.set(key,(uses.get(key)||0)+1);
+ let migrated=false;
+ const shown=new Set();
  for(const n of all){
   if(n.who!=='jack'){other.push(n);continue}
-  if(n.key)seen[n.key]=1;
-  const sv=S[n.key];if(sv&&sv.state==='resolved'){delete C[n.key];continue}
-  const c=C[n.key];
-  if(!c){mine.push(n);continue}
-  if(c.rep){n.rep=c.rep;n.repNote=sv&&sv.note;mine.push(n);continue}
-  if(n.verify==='ack'){n.ack=true;waiting.push(n);continue}
-  const vAt=n.src==='ledger'?lAt:sAt;
-  if(vAt>(c.seen||0)){C[n.key]={rep:vAt};n.rep=vAt;n.repNote=sv&&sv.note;mine.push(n)}else waiting.push(n);
+  const sv=n.verify?.test?S[n.key]:null;
+  // Migrate only unambiguous legacy matches. Old rep-only records lost the actual check time.
+  const legacy=n.legacy?.find(k=>uses.get(k)===1&&isReceipt(C[k]));
+  if(!C[n.key]&&legacy){
+   C[n.key]={...C[legacy],title:n.title};
+   delete C[legacy];
+   migrated=true;
+  }
+  const c=isReceipt(C[n.key])?C[n.key]:null;
+  if(!c){if(sv?.state!=='resolved')mine.push(n);continue}
+  if(!c.title){c.title=n.title;migrated=true}
+  const at=Date.parse(sv?.atISO);
+  // Only a newer, item-specific check with actual evidence can require a follow-up.
+  if(sv?.state==='open'&&typeof sv.note==='string'&&sv.note.trim()&&at<=Date.now()&&
+     at>Math.max(c.at||0,c.seen||0,c.rep||0)){
+   n.rep=at;n.repNote=sv.note;mine.push(n);
+  }
+  waiting.push({key:n.key,title:c.title,at:c.at,follow:!!n.rep});
+  shown.add(n.key);
  }
- if(L)for(const k of Object.keys(C))if(!seen[k])delete C[k];
- setChecks(C);return {mine,other,waiting};
+ // Keep the undo path even when a source disappears or resolves the item.
+ for(const [key,c] of Object.entries(C)){
+  if(!shown.has(key)&&isReceipt(c))waiting.push({key,title:c.title||receiptNames.get(key)?.[1]||'Earlier device check',at:c.at});
+ }
+ if(migrated)setChecks(C);
+ waiting.sort((a,b)=>(b.at||0)-(a.at||0));
+ return {mine,other,waiting};
+}
+function receipt(n){
+ const date=fmtAsOf(n.at);
+ const label=(date?'Checked '+date:'Earlier check')+' · This device'+(n.follow?' · New evidence':'');
+ return `<div class="trow"><i class="sdot ok"></i><div class="trow-copy"><div class="trow-name">${esc(n.title)}</div><div class="trow-cad">${esc(label)}</div></div><button class="undo" data-uncheck="${esc(n.key)}" aria-label="Undo check: ${esc(n.title)}">Undo</button></div>`;
 }
 
 // Show one ledger outcome per task. Output checks are independent evidence.
@@ -585,7 +703,7 @@ function renderStatus(){
  $('#needs-jack').innerHTML=mine.length?queueRows(mine,'mine',3):`<div class="quiet">${!L?'Task ledger unavailable.':waiting.length?'All checked off.':'Nothing is waiting on you.'}</div>`;
  $('#needs-count').textContent=mine.length+' open';$('#needs-count').className='pill '+(mine.length?'amber':'teal');
  $('#others-count').textContent=other.length+' open';
- $('#needs-done').innerHTML=waiting.length?`<details class="more" data-list="done" ${justChecked||expandedLists.has('done')?'open':''}><summary>Checked off (${waiting.length})</summary><div class="fold" style="padding-bottom:4px">${waiting.map(n=>`<div class="trow"><i class="sdot ${n.ack?'ok':'new'}"></i><div class="trow-copy"><div class="trow-name">${esc(n.title)}</div><div class="trow-cad">${n.ack?'Checked on this device':'Awaiting the next update'}</div></div><button class="undo" data-uncheck="${esc(n.key)}">Undo</button></div>`).join('')}</div></details>`:'';
+ $('#needs-done').innerHTML=waiting.length?`<details class="more" data-list="done" ${justChecked||expandedLists.has('done')?'open':''}><summary>Checked off (${waiting.length})</summary><div class="fold" style="padding-bottom:4px">${waiting.map(receipt).join('')}<button class="button" data-export-checks>Export checks</button><p class="sub">Downloads a JSON file of your checks on this device. Nothing is uploaded.</p></div></details>`:'';
  justChecked=false;
  $('#duo-state').textContent=waiting.some(n=>n.key==='hq-duo')?'Checked on this device':'Device check';
  $('#needs-other').innerHTML=queueRows(other,'other',4);
@@ -658,9 +776,31 @@ function openFailure(n,from){
   <div class="detail-actions"><button class="button primary" data-proof-filter="fail">View all failures</button>
   <button class="button" data-detail-close>Close</button></div></div>`,from);
 }
-function openNeed(i,from){const n=NEEDS[i];if(!n)return;if(n.failed)return openFailure(n,from);const w=WHO[n.who]||WHO.third,mine=n.who==='jack',steps=n.steps||[];sheet(mine?'Needs you':'In motion',`<div class="glyph ${mine?'orange':''}">${I(n.icon||'alert')}</div><h2>${esc(n.title)}</h2><span class="pill ${w[1]}">${esc(n.chip||w[0])}</span><div class="block" style="margin-top:16px"><div class="block-label">${mine?'What to do':'Your part'}</div>${steps.length?`<ol class="steps-list">${steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:`<div class="block-body">${mine?'No steps recorded yet. Ask Claude what is needed.':'Nothing. '+esc(w[0])+'.'}</div>`}</div>${(n.why||n.full||n.desc)?`<div class="block"><div class="block-label">Why</div><div class="block-body" style="color:var(--muted)">${esc(n.why||n.full||n.desc)}${n.full&&n.full.length>=170?'…':''}</div></div>`:''}${n.rep?`<div class="block"><div class="block-label">Rechecked ${esc(fmtAsOf(new Date(n.rep).toISOString())||'')}</div><div class="block-body" style="color:var(--bad)">Still open${n.repNote?': '+esc(n.repNote):'.'}</div></div>`:''}${mine&&n.key?`<div class="block"><div class="block-body" style="color:var(--muted);font-size:13px">${n.verify==='ack'?'Only you can judge this one, so checking it off clears it.':'Checking it off hides it until the '+nextUpdate()+' update, which removes it if it is fixed or brings it back if not.'}</div></div>`:''}<div class="detail-actions">${mine&&n.key?`<button class="button primary" data-check="${i}">${I('check','sm')} I did this</button>`:''}${n.doc?`<a class="button" href="${doc(n.doc)}" rel="noopener noreferrer" target="_blank">Source doc ${I('link','sm')}</a>`:''}${mine&&n.key?'':'<button class="button primary" data-detail-close>Close</button>'}</div>`,from)}
+function openNeed(i,from){const n=NEEDS[i];if(!n)return;if(n.failed)return openFailure(n,from);const w=WHO[n.who]||WHO.third,mine=n.who==='jack',steps=n.steps||[];sheet(mine?'Needs you':'In motion',`<div class="glyph ${mine?'orange':''}">${I(n.icon||'alert')}</div><h2>${esc(n.title)}</h2><span class="pill ${w[1]}">${esc(n.chip||w[0])}</span><div class="block" style="margin-top:16px"><div class="block-label">${mine?'What to do':'Your part'}</div>${steps.length?`<ol class="steps-list">${steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:`<div class="block-body">${mine?'No steps recorded yet. Ask Claude what is needed.':'Nothing. '+esc(w[0])+'.'}</div>`}</div>${(n.why||n.full||n.desc)?`<div class="block"><div class="block-label">Why</div><div class="block-body" style="color:var(--muted)">${esc(n.why||n.full||n.desc)}${n.full&&n.full.length>=170?'…':''}</div></div>`:''}${n.rep?`<div class="block"><div class="block-label">Rechecked ${esc(fmtAsOf(new Date(n.rep).toISOString())||'')}</div><div class="block-body" style="color:var(--bad)">Still open${n.repNote?': '+esc(n.repNote):'.'}</div></div>`:''}${mine&&n.key?`<div class="block"><div class="block-body" style="color:var(--muted);font-size:13px">${n.verify?.test?'Your check stays on this device. New evidence can trigger a follow-up.':'Your check stays on this device. Repeating this report will not reopen it. You can undo it under Checked off.'}</div></div>`:''}<div class="detail-actions">${mine&&n.key?`<button class="button primary" data-check="${i}">${I('check','sm')} I did this</button>`:''}${n.doc?`<a class="button" href="${doc(n.doc)}" rel="noopener noreferrer" target="_blank">Source doc ${I('link','sm')}</a>`:''}${mine&&n.key?'':'<button class="button primary" data-detail-close>Close</button>'}</div>`,from)}
 function closeDetail(){const d=$('#detail');if(!d.classList.contains('show'))return;d.classList.remove('show');$('#backdrop').classList.remove('show');d.inert=true;$('.app').inert=false;$('.bottom-nav').inert=false;if(lastFocus&&document.contains(lastFocus))lastFocus.focus();lastFocus=null}
-document.addEventListener('click',e=>{const t=e.target;const ck=t.closest('[data-check]');if(ck){const n=NEEDS[+ck.dataset.check];if(n&&n.key){const C=getChecks(),K=window.HQ_CHECKS;C[n.key]={at:Date.now(),seen:n.src==='ledger'?(L?Date.parse(L.asOfISO):0):(Date.parse((K&&K.verifiedAtISO)||0)||0)};setChecks(C);justChecked=true;lastFocus=null;closeDetail();renderStatus()}return}const un=t.closest('[data-uncheck]');if(un){const C=getChecks();delete C[un.dataset.uncheck];setChecks(C);justChecked=true;renderStatus();return}const nd=t.closest('[data-need]');if(nd){openNeed(+nd.dataset.need,nd);return}const nav=t.closest('[data-view]');if(nav){show(nav.dataset.view);return}const card=t.closest('[data-open]');if(card){openDetail(card.dataset.open,card);return}if(t.closest('[data-detail-close]')||t.closest('#detail-close')||t.closest('#backdrop')){closeDetail();return}const f=t.closest('[data-filter]');if(f){filter=f.dataset.filter;$$('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',b===f?'true':'false'));renderGrid()}});
+document.addEventListener('click',e=>{const t=e.target;const ck=t.closest('[data-check]');
+ if(ck){
+  const n=NEEDS[+ck.dataset.check];
+  if(n?.key&&n.who==='jack'){
+   const C=getChecks();
+   C[n.key]={at:Date.now(),title:n.title};
+   justChecked=setChecks(C);
+   lastFocus=null;closeDetail();renderStatus();
+  }
+  return;
+ }
+ const un=t.closest('[data-uncheck]');
+ if(un){
+  const C=getChecks();delete C[un.dataset.uncheck];setChecks(C);
+  justChecked=true;renderStatus();return;
+ }
+ const nd=t.closest('[data-need]');if(nd){openNeed(+nd.dataset.need,nd);return}const nav=t.closest('[data-view]');if(nav){show(nav.dataset.view);return}const card=t.closest('[data-open]');if(card){openDetail(card.dataset.open,card);return}if(t.closest('[data-detail-close]')||t.closest('#detail-close')||t.closest('#backdrop')){closeDetail();return}const f=t.closest('[data-filter]');if(f){filter=f.dataset.filter;$$('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',b===f?'true':'false'));renderGrid()}});
+window.addEventListener('storage',e=>{
+ if(e.key===CHECKS_KEY||e.key===null){
+  if($('#detail.show [data-check]'))closeDetail();
+  renderStatus();
+ }
+});
 $('#project-search').addEventListener('input',e=>{search=e.target.value.toLowerCase().trim();renderGrid()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail()});
 window.addEventListener('hashchange',()=>{closeDetail();show(location.hash.slice(1)||'overview',false)});
@@ -692,7 +832,8 @@ function loadLedger(manual=false){
     next.areas.every(a=>Array.isArray(a?.tasks)&&a.tasks.every(t=>t&&ORDER.includes(t.s)&&t.n&&t.c&&t.l))&&
     (!next.blockers||(Array.isArray(next.blockers)&&next.blockers.every(b=>b&&WHO[b.who]&&typeof b.text==='string')));
   if(valid){sourceLedger=next;ledgerAt=Date.now()}
-  const checksOK=checked&&window.HQ_CHECKS?.items;
+  const checksOK=checked&&window.HQ_CHECKS?.items&&
+    (Date.parse(window.HQ_CHECKS.verifiedAtISO)||0)>=(Date.parse(checksBefore?.verifiedAtISO)||0);
   if(!checksOK)window.HQ_CHECKS=checksBefore;
   const notes=[];
   if(!valid&&prior)notes.push('Refresh failed. Showing the previous ledger.');
