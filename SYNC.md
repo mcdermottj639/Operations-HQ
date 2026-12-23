@@ -2,12 +2,12 @@
 
 The public page follows this file. The scheduled task does not, until the chat that owns Claudex sync applies the paste in the Drive doc "Operations HQ — sync contract (paste)".
 
-## Two gears
+## Two runs a day
 
-No new task and no fewer runs.
+Jack cut the Claudex sync from five runs a day to two on Dec 23 2026.
 
-- 10:55 AM, 2:55 PM, and 10:55 PM ET rewrite the task table from the scheduler only: last fired, recorded result, verified unknown unless that run itself checked evidence. They do not open handoff docs, repos, or pull requests.
-- 6:55 AM and 6:55 PM ET keep the deep pass: doc fingerprints, repo SHAs, and OPS items.
+- 6:55 AM and 6:55 PM ET. Both read every Claude task from the scheduler, switched-off tasks included, and rewrite the task table.
+- Both also do the deep pass: doc fingerprints, repo SHAs, and OPS items.
 
 ## Do not retry a blind spot
 
