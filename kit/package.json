@@ -1,0 +1,11 @@
+{
+  "name": "hq-kit",
+  "private": true,
+  "description": "main points at the tests so that node --test kit/ works on Node 22",
+  "type": "module",
+  "main": "kit.test.mjs",
+  "scripts": {
+    "test": "node --test kit.test.mjs",
+    "demo": "node make-demo.mjs"
+  }
+}
