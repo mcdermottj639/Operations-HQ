@@ -1,6 +1,6 @@
 # Sync contract
 
-The public page follows this file. The scheduled task does not, until the chat that owns Claudex sync applies the paste in the Drive doc "Operations HQ — sync contract (paste)".
+The public page follows this file. Since Dec 23 2026 the Claudex sync task runs on the same two-run schedule. The Drive doc "Operations HQ — sync contract (paste)" is superseded. Do not apply it.
 
 ## Two runs a day
 
