@@ -64,6 +64,8 @@ A job in `noResult` started but saved no result. List it under Ran today with it
 
 ## Today, before and after
 
+As of 2:45 PM. Portfolio v337 went live at 3:05 PM, so your first fetch will say Live v337.
+
 | Place | HQ now | With the kit |
 |---|---|---|
 | First screen | No runs confirmed | 13 jobs ran today · 15 stopped at the usage limit |
