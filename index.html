@@ -492,7 +492,12 @@ function setChecks(checks){
 }
 const validTime=at=>Number.isSafeInteger(at)&&at>0&&at<=Date.now();
 const isReceipt=c=>validTime(c?.at)||validTime(c?.rep);
-function nextUpdate(){return '7:10 AM'}
+// The next site update, from the refresh job's own schedule in the ledger.
+const isRefresh=t=>t.n==='Operations HQ site refresh';
+function nextUpdate(){
+ const jobs=L?L.areas.flatMap(a=>a.tasks).filter(isRefresh):[];
+ return jobs.length===1&&window.HQFreshness?.next?.(jobs[0].c,Date.now())||'7:10 AM';
+}
 let justChecked=false;
 function sortNeeds(all){
  const S=window.HQ_CHECKS?.items||{},C=getChecks(),mine=[],other=[],waiting=[];
@@ -552,7 +557,7 @@ function renderSummary(mine,c,total){
   const arc=`<circle cx="60" cy="60" r="53" pathLength="100" stroke="${colors[k]}" stroke-dasharray="${length-gap} ${100-length+gap}" stroke-dashoffset="${-offset}"/>`;
   offset+=length;return arc;
  }).join('');
- $('#tiles').innerHTML=`<button class="tally" data-queue><span>Needs you ${I('chev','sm')}</span><b>${mine.length}</b><small>Daily update · ${nextUpdate()} ET</small></button>
+ $('#tiles').innerHTML=`<button class="tally" data-queue><span>Needs you ${I('chev','sm')}</span><b>${mine.length}</b><small>Next update · ${nextUpdate()} ET</small></button>
   <div class="measure">
    <button class="ring" data-drill="all" aria-label="All ${total} ledger tasks">
     <svg viewBox="0 0 120 120" fill="none" stroke-width="11" aria-hidden="true">${arcs}</svg>
@@ -645,7 +650,7 @@ function evidence(t){
  return '<dl class="proof">'+rows.map(([label,value])=>`<div><dt>${label}</dt><dd>${esc(value)}</dd></div>`).join('')+'</dl>';
 }
 function renderNotice(tasks,c,hardStale,coverage,marketDue,asof){
- const refresh=tasks.filter(t=>t.n==='Operations HQ site refresh');
+ const refresh=tasks.filter(isRefresh);
  const title=hardStale?'Stale ledger'+(coverage?' · Partial coverage':''):coverage?'Partial ledger':marketDue?'Later runs unconfirmed':'';
  const copy=[
   hardStale?'Earlier successes now show as unknown.':'',
@@ -660,7 +665,7 @@ function renderNotice(tasks,c,hardStale,coverage,marketDue,asof){
    <div class="coverage-body">
     <b>Snapshot · ${esc(asof)}</b>
     <p>${esc(copy)}</p>
-    <h3>Site refresh · daily 7:10 AM ET</h3>
+    <h3>Site refresh</h3>
     ${refresh.length===1?evidence(refresh[0]):'<p>No unique refresh record in this snapshot.</p>'}
     <p>Refresh only checks for a newer copy. This snapshot cannot confirm later runs.</p>
     ${links?`<div class="proof-links">${links}</div>`:''}
@@ -668,12 +673,17 @@ function renderNotice(tasks,c,hardStale,coverage,marketDue,asof){
  }
 }
 
+// A working copy of the source ledger. The clock changes what it proves, never the source.
+function snapshot(){
+ const copy=sourceLedger?JSON.parse(JSON.stringify(sourceLedger)):null;
+ reconcilePauses(copy);
+ return copy;
+}
 function renderStatus(){
  // A refresh or clock change can invalidate the evidence in an open sheet.
  if($('#detail.show [data-failure]'))closeDetail();
  // Replay the source snapshot each time, without changing it when clocks advance.
- L=sourceLedger?JSON.parse(JSON.stringify(sourceLedger)):null;
- reconcilePauses(L);
+ L=snapshot();
  NEEDS=allNeeds();const {mine,other,waiting}=sortNeeds(NEEDS);
  $('#needs-jack').innerHTML=mine.length?queueRows(mine,'mine',3):`<div class="quiet">${!L?'Task ledger unavailable.':waiting.length?'All checked off.':'Nothing is waiting on you.'}</div>`;
  $('#needs-count').textContent=mine.length+' open';$('#needs-count').className='pill '+(mine.length?'amber':'teal');
@@ -692,16 +702,16 @@ function renderStatus(){
   $('#shelf-title').textContent='Task results unavailable';
   renderTasks();return;
  }
- const fresh = window.HQFreshness ? window.HQFreshness(Date.now(), L.asOfISO) : {missed:true,missedLabel:'',demote:[]};
- freshnessKey=JSON.stringify(fresh);
+ const fresh = window.HQFreshness ? window.HQFreshness(Date.now(), L.asOfISO, L.areas) : {missed:true,missedLabel:'',demote:[]};
+ freshnessKey=JSON.stringify([fresh,nextUpdate()]);
  const hardStale = fresh.missed || Date.now()-Date.parse(L.asOfISO)>26*36e5;
  const drop=new Set(fresh.demote);
  let marketDue=false;
  L.areas.forEach(a=>a.tasks.forEach(t=>{
-  const due=drop.has(t.n)||drop.has(t.n.split(/ [·—] /)[0]);
+  const due=drop.has(t);
   if(due)marketDue=true;
   const outdated=hardStale||due;
-  if(t.s==='ok'&&outdated)t.s='norec';
+  if(t.s==='ok'&&outdated){t.s='norec';if(due&&!hardStale)t.r='due again since this check'}
   if(outdated)t.v='no';
  }));
  const tasks=L.areas.flatMap(a=>a.tasks),c=count(tasks),tot=tasks.length,asof=fmtAsOf(L.asOfISO)||'unknown';
@@ -856,7 +866,7 @@ renderWatch();renderGrid();renderChatGPT();renderStatic();applyFold();loadLedger
 let freshnessKey='';
 setInterval(()=>{
  if(document.hidden||loading||!sourceLedger||!window.HQFreshness||$('#detail').classList.contains('show'))return;
- const key=JSON.stringify(window.HQFreshness(Date.now(),sourceLedger.asOfISO));
+ const now=snapshot(),key=JSON.stringify([window.HQFreshness(Date.now(),now.asOfISO,now.areas),nextUpdate()]);
  if(freshnessKey!==key)renderStatus();
 },30000);
 const initial=location.hash.slice(1);if(VIEWS[initial])show(initial,false);
