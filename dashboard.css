@@ -62,6 +62,7 @@ html.light .glyph.fail{color:#ba2543;background:#ffe6eb}
 .area .hbar{margin:0;height:9px;gap:2px;border-radius:3px}
 .area-foot{text-align:right;font-size:12px;color:var(--muted);margin-top:4px;line-height:1.2}
 .area-caption{margin-top:5px;font-size:12px;color:var(--muted)}
+.detail-app{width:100%;min-height:46px;margin-bottom:18px}
 .hbar .ok,.sw.ok,.sdot.ok{background:var(--good)}
 .hbar .fail,.sw.fail,.sdot.fail{background:var(--failure)}
 .hbar .norec,.sw.norec,.sdot.norec{background:var(--unknown)}
