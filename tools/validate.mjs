@@ -25,6 +25,8 @@ else {
   if (n < 8) fail.push(`ledger.js: only ${n} tasks (need 8+)`);
   for (const b of L.blockers || []) if (!['jack', 'claude', 'chatgpt', 'third'].includes(b.who) || !b.text) fail.push(`ledger.js: bad blocker ${JSON.stringify(b)}`);
 }
+// Links to the real apps are plain addresses: a personal link carries a query, a hash or a key.
+for (const p of (D && D.projects) || []) if (p.app !== undefined && !/^https:\/\/mcdermottj639\.github\.io\/[A-Za-z][A-Za-z-]*\/$/.test(D.A + p.app)) fail.push(`data.js: ${p.name}: app must be a plain address such as 'Golf/'`);
 const K = ctx.window.HQ_CHECKS;
 if (!K || typeof K.items !== 'object') fail.push('checks.js: HQ_CHECKS missing');
 else for (const [k, v] of Object.entries(K.items)) if (!['resolved', 'open'].includes(v.state)) fail.push(`checks.js: bad state for ${k}`);
