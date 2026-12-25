@@ -149,10 +149,10 @@ window.HQ_DATA = {
       doc:'1tRDoWPVmd8HhEV7-rqPoqG1cYe7Yp9lAXAasEMos5xw', app:'portfolio-dashboard/'
     },
     {
-      id:'sports', name:'Sports Hub', icon:'basket', style:'teal', state:'inprogress', status:'v404 live', badge:'teal',
+      id:'sports', name:'Sports Hub', icon:'basket', style:'teal', state:'inprogress', status:'v405 live', badge:'teal',
       summary:'Works with no signal. Team pages follow the live score.',
-      verified:'Version 404 went live on Dec 25 at 12:07 AM ET: long names fit in the side menu. The phone widget has no picks file yet.',
-      next:'Look at the bottom of Today in Sports Hub. It should say version 404.',
+      verified:'Version 405 went live on Dec 25 at 9:43 AM ET: flagged forecasts no longer lead, and Watch means Market Check. The phone widget has no picks file yet.',
+      next:'Look at the bottom of Today in Sports Hub. It should say version 405.',
       doc:'1Ayh9Sfaff1hXQ2aVK4vreLPpdrHqoZSHebPrJLk79lo', app:'Sports-Hub/'
     },
     {
@@ -163,16 +163,16 @@ window.HQ_DATA = {
       doc:'1Qpg8aLmv-BR1tKX554_JXNegompKGVeRunsJsXxzNSo', app:'Ebay/'
     },
     {
-      id:'golf', name:'Caddie HQ', icon:'golf', style:'lime', state:'inprogress', status:'v325 live', badge:'teal',
+      id:'golf', name:'Caddie HQ', icon:'golf', style:'lime', state:'inprogress', status:'v326 live', badge:'teal',
       summary:'Opens even when your signal hangs. Back works in Today.',
-      verified:'Version 325 went live on Dec 25 at 12:04 AM ET: the club pages. Not seen on a real iPhone.',
+      verified:'Version 326 went live on Dec 25 at 9:43 AM ET: real slopes, yards into the green and your plan on the tee. Not seen on a real iPhone.',
       next:'Check that the widget on your phone shows the same summary.',
       doc:'10TzWts8Im5hGWAcYKpHSUhuiOwJYrUii2g2TLiZtShc', app:'Golf/'
     },
     {
-      id:'cfp', name:'CFP Study Lab', icon:'book', style:'orange', state:'verified', status:'v2.124.0 live', badge:'teal',
+      id:'cfp', name:'CFP Study Lab', icon:'book', style:'orange', state:'verified', status:'v2.125.0 live', badge:'teal',
       summary:'A pasted question now searches for what it asks.',
-      verified:'Version 2.124.0 went live on Dec 24 at 8:45 PM ET. Not seen on a real iPhone.',
+      verified:'Version 2.125.0 went live on Dec 25 at 9:43 AM ET: pasted questions drop story words. Not seen on a real iPhone.',
       next:'Paste a practice question. See if the right topic comes first and if it lands in saved questions.',
       doc:'1WblUV8msgtOKysVg7SFZAjLIXJObKurv1EaJEEkzW0U', app:'CFP-Study-Lab/'
     },
