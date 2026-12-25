@@ -4,7 +4,9 @@
    Dates below stay fixed until their sources are reviewed again. */
 window.HQ_DATA = {
   projectsAsOf: 'Dec 24, 2026',
+  // Last full check in ChatGPT, then the last day the shared notes were read for changes since.
   chatgptAsOf: 'Dec 17, 2026',
+  chatgptUpdated: 'Dec 24, 2026',
   D: 'https://docs.google.com/document/d/',
   // The real apps. A project's `app` is its plain address under this one, never a personal link.
   A: 'https://mcdermottj639.github.io/',
@@ -79,27 +81,26 @@ window.HQ_DATA = {
     ]
   },
 
-  // Recurring schedules checked Dec 17 in ChatGPT. All times ET, days Monday–Sunday.
+  // Recurring schedules. All were checked Dec 17 in ChatGPT. Dated entries in the shared notes through Dec 24
+  // then moved, paused or ended eight of them. All times ET, days Monday–Sunday.
   // Rows with a shared key describe different duties of one recurring schedule.
   // Fixed-date pilots and reminders are outside this list. Run results are unavailable here.
   chatgpt: [
+    {n:'Optimize Portfolio Dashboard', sub:'Daily', days:[1,1,1,1,1,1,1], time:'3:30 AM'},
+    {n:'Improve Sports Hub', sub:'Daily', days:[1,1,1,1,1,1,1], time:'4:30 AM'},
     {n:'SEC fundamentals publisher', shared:'research', sub:'Mon–Sat · shared with Apex delivery', days:[1,1,1,1,1,1,0], time:'4:55 AM'},
-    {n:'Improve Analyze Lab', sub:'Daily from Dec 17', days:[1,1,1,1,1,1,1], time:'~6:00 AM'},
-    {n:'Improve Operations HQ', shared:'hq', sub:'Daily · shared with Spatial HQ and Links', days:[1,1,1,1,1,1,1], time:'8:00 AM'},
+    {n:'Improve Analyze Lab', sub:'Daily', days:[1,1,1,1,1,1,1], time:'~6:00 AM'},
     {n:'Apex research delivery', shared:'research', sub:'Weekdays · shared with SEC publication', days:[1,1,1,1,1,0,0], time:'8:05 AM, 9:05 AM, 1:05 PM, 5:05 PM'},
+    {n:'Improve Operations HQ', sub:'Daily', days:[1,1,1,1,1,1,1], time:'8:15 AM'},
     {n:'Business check writer', sub:'Mondays', days:[1,0,0,0,0,0,0], time:'8:45 AM'},
-    {n:'Optimize Portfolio Dashboard', sub:'Daily', days:[1,1,1,1,1,1,1], time:'~10:00 AM'},
-    {n:'Improve Sports Hub', sub:'Daily from Dec 17', days:[1,1,1,1,1,1,1], time:'10:30 AM'},
-    {n:'Improve Spatial HQ', shared:'hq', sub:'Quest 3 · daily · shared with Operations HQ and Links', days:[1,1,1,1,1,1,1], time:'11:00 AM'},
-    {n:'Upgrade Card Vault', sub:'Daily', days:[1,1,1,1,1,1,1], time:'11:15 AM'},
-    {n:'Improve Links', shared:'hq', sub:'Daily · shared with Operations HQ and Spatial HQ', days:[1,1,1,1,1,1,1], time:'12:00 PM'},
-    {n:'CFP saved-question review', sub:'Fridays from Dec 18', days:[0,0,0,0,1,0,0], time:'~5:00 PM'},
+    {n:'Card pricing & Buy Radar', sub:'Thursday morning, Sunday evening', days:[0,0,0,1,0,0,1], time:'10:00 AM, 7:00 PM'},
+    {n:'CFP saved-question review', sub:'Thursdays', days:[0,0,0,1,0,0,0], time:'5:00 PM'},
     {n:'Market & Trading Lab', sub:'Mon, Wed, Sat', days:[1,0,1,0,0,1,0], time:'~7:00 PM'},
-    {n:'Card pricing & Buy Radar', sub:'Tue, Fri', days:[0,1,0,0,1,0,0], time:'~7:00 PM'},
     {n:'GOLF+ Putting tournaments', sub:'Daily', days:[1,1,1,1,1,1,1], time:'~10:00 PM'},
     {n:'Weekly finances update', sub:'Saturdays', days:[0,0,0,0,0,1,0], time:'~8:00 AM'}
   ],
   chatgptPaused: [
+    'Upgrade Card Vault (about Dec 20)', 'Improve Spatial HQ (Dec 19)', 'Improve Links (Dec 19)',
     'Duo fixes, Caddie & Sports Workshop (Dec 16)',
     'Caddie HQ Course Expansion (Nov 16 only)', 'Sports Hub AI Workshop (Nov 16 only)',
     'Card Buy Radar (Nov 16 only)', 'Claudex coordination check (Nov 16 only)',
@@ -108,8 +109,15 @@ window.HQ_DATA = {
     'Hurdstradamus feedback reminder (Nov 16 only)'
   ],
 
+  // Jack's own approvals, with their dates. Who does what is on the Decisions page in index.html.
+  decisions: [
+    {title:'A new split of the work', note:'Dec 23 · Claude leads the thinking and the data. ChatGPT leads the look.'},
+    {title:'Two task checks a day, not five', note:'Dec 23 · At 6:55 AM and 6:55 PM ET.'},
+    {title:'A checked item stays closed', note:'Dec 23 · It comes back only when the ask itself changes.'}
+  ],
+
   milestones: [
-    {title:'Five apps updated on your yes', note:'Dec 24 · Operations HQ, Card Vault, CFP Study Lab, Caddie HQ and Portfolio.'},
+    {title:'Six apps updated on your yes', note:'Dec 24 · Operations HQ, Card Vault, CFP Study Lab, Caddie HQ, Portfolio and Sports Hub.'},
     {title:'Operations HQ v3 published', note:'Dec 16 · Task reports were partial then. The Dec 24 evening report was complete.'},
     {title:'Caddie HQ widget feed opened', note:'Dec 16 · Phone setup still needs a check.'},
     {title:'Spatial HQ enlarged the market controls', note:'Dec 16 · Version 2.3.9 deployed to Pages.'},
@@ -141,9 +149,9 @@ window.HQ_DATA = {
       doc:'1tRDoWPVmd8HhEV7-rqPoqG1cYe7Yp9lAXAasEMos5xw', app:'portfolio-dashboard/'
     },
     {
-      id:'sports', name:'Sports Hub', icon:'basket', style:'teal', state:'inprogress', status:'v403', badge:'teal',
+      id:'sports', name:'Sports Hub', icon:'basket', style:'teal', state:'inprogress', status:'v403 live', badge:'teal',
       summary:'Works with no signal. Team pages follow the live score.',
-      verified:'Approved on Dec 24 and set to go live that night, after the Texans-Eagles game. The phone widget has no picks file yet.',
+      verified:'Version 403 went live on Dec 24 at 11:27 PM ET. Not seen on a real iPhone. The phone widget has no picks file yet.',
       next:'Look at the bottom of Today in Sports Hub. It should say version 403.',
       doc:'1Ayh9Sfaff1hXQ2aVK4vreLPpdrHqoZSHebPrJLk79lo', app:'Sports-Hub/'
     },

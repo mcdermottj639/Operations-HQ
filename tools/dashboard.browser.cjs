@@ -50,15 +50,15 @@ example.blockers=[{who:'jack',text:'Review the latest draft'}];
    assert.equal(await at('.trow-name').filter({hasText:'Apex morning scan'}).count(),0);
    assert.equal(await at('.trow-name').filter({hasText:'Apex v2.9 paper track'}).count(),2);
   }else assert.equal(+await val('.ring b'),published.areas.flatMap(a=>a.tasks).length);
-  assert.match(await val('#scheduler-audit'),/33 Claude · 3 Duet/);
-  assert.match(await val('#schedule-count'),/^12 schedules$/);
-  assert.equal(await at('#task-list .task').count(),15);
-  assert.equal(+await val('#count-tasks'),Number(await val('.ring b'))+12);
+  // The Dec 16 count stands in only for a partial report, or one from before it.
+  const counted=!published.partial&&Date.parse(published.asOfISO)>Date.parse('2026-12-16T06:58:00-05:00');
+  assert.match(await val('#scheduler-audit'),counted?/^\d+ jobs on · \d+ paused$/:/33 Claude · 3 Duet/);
+  assert.match(await val('#schedule-count'),/^11 schedules$/);
+  assert.equal(await at('#task-list .task').count(),12);
+  assert.equal(+await val('#count-tasks'),Number(await val('.ring b'))+11);
   assert.match(await val('#task-list'),/8:05 AM, 9:05 AM, 1:05 PM, 5:05 PM/);
-  assert.match(await val('#task-list'),/Improve Operations HQ8:00 AM/);
-  assert.match(await val('#task-list'),/Improve Spatial HQ11:00 AM/);
-  assert.match(await val('#task-list'),/Improve Links12:00 PM/);
-  assert.match(await val('#schedule-date'),/Dec 17, 2026 · ET · 15 duties/);
+  assert.match(await val('#task-list'),/Improve Operations HQ8:15 AM/);
+  assert.match(await val('#schedule-date'),/^Checked Dec 17, updated Dec 24 · ET · 12 duties$/);
   // Morning or evening depends on the snapshot this runs on. due.browser.cjs checks which one.
   assert.match(await val('.tally'),/Next update · 7:10 [AP]M ET/);
   assert.equal(await at('#projects-grid [data-open]').count(),+await val('#count-projects'));
