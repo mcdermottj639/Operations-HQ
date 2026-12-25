@@ -3,7 +3,7 @@
    Public copy only. Keep account details, private reports and task prompts out.
    Dates below stay fixed until their sources are reviewed again. */
 window.HQ_DATA = {
-  projectsAsOf: 'Dec 16, 2026',
+  projectsAsOf: 'Dec 24, 2026',
   chatgptAsOf: 'Dec 17, 2026',
   D: 'https://docs.google.com/document/d/',
   // The real apps. A project's `app` is its plain address under this one, never a personal link.
@@ -109,7 +109,8 @@ window.HQ_DATA = {
   ],
 
   milestones: [
-    {title:'Operations HQ v3 published', note:'Dec 16 · The task ledger is still partial.'},
+    {title:'Five apps updated on your yes', note:'Dec 24 · Operations HQ, Card Vault, CFP Study Lab, Caddie HQ and Portfolio.'},
+    {title:'Operations HQ v3 published', note:'Dec 16 · Task reports were partial then. The Dec 24 evening report was complete.'},
     {title:'Caddie HQ widget feed opened', note:'Dec 16 · Phone setup still needs a check.'},
     {title:'Spatial HQ enlarged the market controls', note:'Dec 16 · Version 2.3.9 deployed to Pages.'},
     {title:'Card Vault added a photo gallery', note:'Dec 16 · Compare inventory from saved views.'},
@@ -119,65 +120,65 @@ window.HQ_DATA = {
 
   projects: [
     {
-      id:'spatial', name:'Spatial HQ', icon:'half', style:'teal', state:'inprogress', status:'Quest check', badge:'blue',
-      summary:'Larger type and controls on the market wall.',
-      verified:'The Dec 16 Pages deployment includes version 2.3.9. Screen stability still needs a headset check.',
-      next:'On Quest 3, start in Investments. Check for blinking when you point at a stock, then test room changes and saved layouts.',
+      id:'spatial', name:'Spatial HQ', icon:'half', style:'teal', state:'inprogress', status:'Draft waiting', badge:'blue',
+      summary:'You finished the headset check on Dec 21.',
+      verified:'The main code was last updated on Dec 24 at 3:53 AM ET. Whether the live page has that update was not checked.',
+      next:'A clearer start screen for opening it without a headset waits for your yes.',
       doc:'1UzDnCYdfewDrW94IsQerpXogbk6QaHho6lElgtYtJ-s', app:'Oculus/'
     },
     {
-      id:'operations', name:'Operations HQ', icon:'activity', style:'orange', state:'inprogress', status:'Partial read', badge:'blue',
-      summary:'The Dec 16 morning check carried older results.',
-      verified:'The 6:58 AM ET ledger read nine enabled entries, including four one-time reminders. It reused earlier records for the rest.',
-      next:'Check Tasks for each recorded result. Look for a full read in the next ledger update.',
+      id:'operations', name:'Operations HQ', icon:'activity', style:'orange', state:'verified', status:'Live', badge:'teal',
+      summary:'Cards open your apps, and drafts show under Needs you.',
+      verified:'This version went live on Dec 24 at 8:34 PM ET. The 7:03 PM task report that evening was a complete read.',
+      next:'Check it on your Duo. The steps are under Needs you.',
       doc:'1-0NeNlO_XS-1eriou-Vb_-AhOkSfS-fiy6MThMTb_2s'
     },
     {
-      id:'portfolio', name:'Portfolio & Apex', icon:'chart', style:'lime', state:'inprogress', status:'Refresh checks', badge:'blue',
-      summary:'Overview opens first. Feed checks continue.',
-      verified:'The Dec 16 handoff confirms the Overview release. The team is checking Apex, Agentic and SEC updates separately.',
-      next:'Compare each feed timestamp with its expected update before relying on the dashboard.',
+      id:'portfolio', name:'Portfolio & Apex', icon:'chart', style:'lime', state:'inprogress', status:'v342 live', badge:'teal',
+      summary:'Opens on a weak signal. Each card shows its own date.',
+      verified:'Version 342 went live on Dec 24 at 11:06 PM ET. Not seen on a real iPhone.',
+      next:'The smaller data file is planned for Sunday evening, Dec 27. New numbers should then show sooner on a weak signal.',
       doc:'1tRDoWPVmd8HhEV7-rqPoqG1cYe7Yp9lAXAasEMos5xw', app:'portfolio-dashboard/'
     },
     {
-      id:'sports', name:'Sports Hub', icon:'basket', style:'teal', state:'inprogress', status:'Widget check', badge:'blue',
-      summary:'The picks feed did not load at the last check.',
-      verified:'The college basketball model is in the main app code. The Dec 16 handoff reports a missing widget file at 7:23 AM ET.',
-      next:'Confirm the picks file loads and has current data before checking the phone widget.',
+      id:'sports', name:'Sports Hub', icon:'basket', style:'teal', state:'inprogress', status:'v403', badge:'teal',
+      summary:'Works with no signal. Team pages follow the live score.',
+      verified:'Approved on Dec 24 and set to go live that night, after the Texans-Eagles game. The phone widget has no picks file yet.',
+      next:'Look at the bottom of Today in Sports Hub. It should say version 403.',
       doc:'1Ayh9Sfaff1hXQ2aVK4vreLPpdrHqoZSHebPrJLk79lo', app:'Sports-Hub/'
     },
     {
-      id:'ebay', name:'Card Vault / eBay', icon:'card', style:'orange', state:'inprogress', status:'Widget check', badge:'blue',
-      summary:'The gallery shipped. The widget feed needs a check.',
-      verified:'The Dec 16 handoff confirms the v77 gallery and comparison view. At 7:23 AM ET the widget file returned a missing-page error.',
-      next:'Verify the published widget file before testing the Home Screen view.',
+      id:'ebay', name:'Card Vault / eBay', icon:'card', style:'orange', state:'inprogress', status:'v80 live', badge:'teal',
+      summary:'Opens with no signal. Back closes the right window.',
+      verified:'Version 80 went live on Dec 24 at 8:39 PM ET. Not seen on a real iPhone.',
+      next:'Check the phone widget. Its file was missing on Dec 16, and no later check is on record.',
       doc:'1Qpg8aLmv-BR1tKX554_JXNegompKGVeRunsJsXxzNSo', app:'Ebay/'
     },
     {
-      id:'golf', name:'Caddie HQ', icon:'golf', style:'lime', state:'verified', status:'Feed verified', badge:'teal',
-      summary:'The widget feed loaded at the published address.',
-      verified:'The Dec 16 handoff confirms the summary loaded at 7:23 AM ET using a capital G in Golf.',
-      next:'Check that the installed widget shows the same summary on the phone.',
+      id:'golf', name:'Caddie HQ', icon:'golf', style:'lime', state:'inprogress', status:'v324 live', badge:'teal',
+      summary:'Opens even when your signal hangs. Back works in Today.',
+      verified:'Version 324 went live on Dec 24 at 10:22 PM ET. Not seen on a real iPhone.',
+      next:'Check that the widget on your phone shows the same summary.',
       doc:'10TzWts8Im5hGWAcYKpHSUhuiOwJYrUii2g2TLiZtShc', app:'Golf/'
     },
     {
-      id:'cfp', name:'CFP Study Lab', icon:'book', style:'orange', state:'verified', status:'Deployed', badge:'teal',
-      summary:'The v2.120.4 deployment passed on retry.',
-      verified:'GitHub Pages completed the Dec 15 deployment. Device search and saved-question sync need separate checks.',
-      next:'Try a pasted question and look for it in saved questions.',
+      id:'cfp', name:'CFP Study Lab', icon:'book', style:'orange', state:'verified', status:'v2.124.0 live', badge:'teal',
+      summary:'A pasted question now searches for what it asks.',
+      verified:'Version 2.124.0 went live on Dec 24 at 8:45 PM ET. Not seen on a real iPhone.',
+      next:'Paste a practice question. See if the right topic comes first and if it lands in saved questions.',
       doc:'1WblUV8msgtOKysVg7SFZAjLIXJObKurv1EaJEEkzW0U', app:'CFP-Study-Lab/'
     },
     {
-      id:'survivor', name:'Family Survivor', icon:'checks', style:'teal', state:'verified', status:'Deployed', badge:'teal',
-      summary:'The share card names every standout winner.',
-      verified:'Version 95 passed the regression checks and Pages deployment on Dec 9.',
+      id:'survivor', name:'Family Survivor', icon:'checks', style:'teal', state:'verified', status:'v95 live', badge:'teal',
+      summary:'Version 95 has been live since Dec 9.',
+      verified:'It was still the live version on Dec 23.',
       next:'Check line wrapping on a share card with several winners.',
       doc:'1wFtICdP9iNZRKY_IN53MoHyxHurdd_3gj-g6QmmlJiQ'
     },
     {
-      id:'league', name:'League History', icon:'book', style:'teal', state:'verified', status:'Deployed', badge:'teal',
-      summary:'The latest grading update passed its checks.',
-      verified:'The Nov 22 release updated player matching. GitHub checks and Pages deployment passed.',
+      id:'league', name:'League History', icon:'book', style:'teal', state:'verified', status:'v148 live', badge:'teal',
+      summary:'Version 148. Last updated on Nov 22.',
+      verified:'The main code was last updated on Nov 22 at 1:50 PM ET.',
       next:'Check a shared last name against the recorded result.',
       doc:'1hrjOhVlah-K8fPezpPfp4seSCIUJfAXP-XXLD9ljyRk'
     },
