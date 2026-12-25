@@ -134,16 +134,16 @@ window.HQ_DATA = {
       doc:'1-0NeNlO_XS-1eriou-Vb_-AhOkSfS-fiy6MThMTb_2s'
     },
     {
-      id:'portfolio', name:'Portfolio & Apex', icon:'chart', style:'lime', state:'inprogress', status:'Updated Dec 24', badge:'teal',
+      id:'portfolio', name:'Portfolio & Apex', icon:'chart', style:'lime', state:'inprogress', status:'v342 live', badge:'teal',
       summary:'Opens on a weak signal. Each card shows its own date.',
-      verified:'Version 341 went live on Dec 24 at 10:31 PM ET, and 342 was approved that night. Not seen on a real iPhone.',
+      verified:'Version 342 went live on Dec 24 at 11:06 PM ET. Not seen on a real iPhone.',
       next:'The smaller data file is planned for Sunday evening, Dec 27. New numbers should then show sooner on a weak signal.',
       doc:'1tRDoWPVmd8HhEV7-rqPoqG1cYe7Yp9lAXAasEMos5xw', app:'portfolio-dashboard/'
     },
     {
-      id:'sports', name:'Sports Hub', icon:'basket', style:'teal', state:'inprogress', status:'Update due', badge:'blue',
-      summary:'Version 403 was approved for the night of Dec 24.',
-      verified:'Version 402 was still the live one on Dec 24 at 10:20 PM ET. The phone widget has no picks file yet.',
+      id:'sports', name:'Sports Hub', icon:'basket', style:'teal', state:'inprogress', status:'v403', badge:'teal',
+      summary:'Works with no signal. Team pages follow the live score.',
+      verified:'Approved on Dec 24 and set to go live that night, after the Texans-Eagles game. The phone widget has no picks file yet.',
       next:'Look at the bottom of Today in Sports Hub. It should say version 403.',
       doc:'1Ayh9Sfaff1hXQ2aVK4vreLPpdrHqoZSHebPrJLk79lo', app:'Sports-Hub/'
     },
