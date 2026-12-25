@@ -25,4 +25,8 @@ An edit to the sync prompt must make that prompt shorter. Do not copy rules that
 
 ## What the page does now
 
-On a weekday, once a market task's first fire has passed, an OK from before that fire is shown as Unknown. A snapshot taken after the fire still counts. The site checks for a 6:55 AM source at its daily 7:10 AM Eastern publish. Evening syncs feed the next refresh. The site does not expect a second publish. A snapshot older than 26 hours still marks every OK as Unknown.
+On a weekday, once a market task's first fire has passed, an OK from before that fire is shown as Unknown. It stays Unknown after midnight. A snapshot taken after the fire still counts.
+
+Market tasks are the ones in Investing and Your updates. The page reads their days and times from the schedule in the ledger, never from their names. Keep the usual wording, such as `Mon-Fri 8:24 AM` or `Mon-Fri hourly 8:35 AM-4:35 PM`. A market task with a schedule the page cannot read shows Unknown on weekdays.
+
+The site checks for a 6:55 AM source at its daily 7:10 AM Eastern publish. Evening syncs feed the next refresh. The site does not expect a second publish. A snapshot older than 26 hours still marks every OK as Unknown.

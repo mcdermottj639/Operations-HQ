@@ -167,7 +167,7 @@ details.group{border-top:1px solid var(--line);scroll-margin-top:calc(var(--topb
 @media(max-width:339px){#tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .areas .area:last-child:nth-child(odd){grid-column:1/-1}
 </style>
-<link rel="stylesheet" href="dashboard.css?v=4">
+<link rel="stylesheet" href="dashboard.css?v=5">
 </head>
 <body>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
@@ -252,7 +252,7 @@ details.group{border-top:1px solid var(--line);scroll-margin-top:calc(var(--topb
      <div class="area-caption" id="running-count"></div>
     </div></section>
     <section class="panel"><div class="panel-pad">
-     <div class="panel-head"><h2>Project watch</h2><button class="link" data-view="projects">All projects <svg class="icon sm"><use href="#i-chev"/></svg></button></div>
+     <div class="panel-head"><div><h2>Project watch</h2><p class="sub" id="watch-age"></p></div><button class="link" data-view="projects">All projects <svg class="icon sm"><use href="#i-chev"/></svg></button></div>
      <div id="project-watch"></div>
     </div></section>
    </div>
@@ -372,8 +372,8 @@ details.group{border-top:1px solid var(--line);scroll-margin-top:calc(var(--topb
  <div id="detail-content"></div>
 </aside>
 
-<script src="data.js?v=6"></script>
-<script src="freshness.js?v=3"></script>
+<script src="data.js?v=7"></script>
+<script src="freshness.js?v=4"></script>
 <script>
 (()=>{'use strict';
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
@@ -418,7 +418,7 @@ function fmtAsOf(iso){const d=new Date(iso);if(isNaN(d))return null;const f=new 
 // Carry markers, source notes and status tails describe the report, never the action. The ledger rewords
 // them at almost every update: "(SCHEDULER, read 10:55 PM); no run since; next run Dec 24", "; Oculus open".
 // Drop only these known forms. A date in a note, or any other added words, can be a new request and stays.
-const sourceNote=/\s*\((?=[^()]*\b(?:SCHEDULER|READBACK|carried|handoff)\b)(?![^()]*\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d)[^()]*\)/gi;
+const sourceNote=/\s*\((?=[^()]*\b(?:SCHEDULER|READBACK|carried|handoff|verified open)\b)(?![^()]*\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d)[^()]*\)/gi;
 const statusTail=/;\s*(?:next (?:run|slot)\b[^;]*|no run since[^;]*|[A-Z][\w-]*(?: (?:draft|main|PRs?))?,?(?: and)? open|[A-Z][\w-]* main moved to [0-9a-f]{6,})\s*\.?\s*$/i;
 function plainAction(text){
  let out=text
@@ -446,6 +446,20 @@ function blockerIdentity(b){
  const aliases=explicit?[]:[b.text,text,...(quest?questAliases:[])];
  return {key,action:text,legacy:[...new Set(aliases.map(oldBlockerKey))],quest};
 }
+// A line that says it waits for Jack's yes is Jack's, whatever its "waiting on" cell says. Only this plain
+// form counts: a line that just mentions him, or says his yes is not needed, stays where the report put it.
+const jackAsk=/\b(?:await(?:s|ing)?|wait(?:s|ing)? (?:on|for)|blocked on|pending|needs?) (?:[\w-]+ (?:and|or) )?Jack['\u2019]s (?:(?:explicit|direct|final|own) )?["'\u201c\u2018]?(?:yes|ok|okay|approval|go-ahead|review|decision|answer|reply|merge|ship it)\b/i;
+const jackNot=/(?:\bno longer|\bnot|\bnever|\bnothing(?: \w+)?|n['\u2019]t)(?: yet| currently)? (?:await|wait|need)/i;
+const waitsOnJack=text=>jackAsk.test(text)&&!jackNot.test(text);
+// The report is cut at 170 characters. Show whole words only.
+const whole=text=>text.length<170?text:text.replace(/[\s,;:(]+\S*$/,'')+'…';
+const appRepo=p=>(p.app||p.name.replace(/ /g,'-')).replace(/\/$/,'');
+function appsIn(text){
+ const named=projects.map(p=>[text.search(new RegExp('\\b'+appRepo(p)+'\\b','i')),p.name.split(/ [/&] /)[0]])
+  .filter(([at])=>at>=0).sort((a,b)=>a[0]-b[0]).map(([,name])=>name);
+ if(text.length>=170)named.push('more');
+ return named.length>1?named.slice(0,-1).join(', ')+' and '+named.at(-1)+'.':named[0]!=='more'&&named[0]?named[0]+'.':'';
+}
 function allNeeds(){
  const out=[],incidents=new Set(),identities=new Set();
  if(L){
@@ -457,14 +471,16 @@ function allNeeds(){
   for(const b of L.blockers||[]){
    // A matching report alone belongs to the failed task. Preserve additional instructions.
    if(H.resolvedBlockers?.includes(b.text)||incidents.has(words(plainAction(b.text))))continue;
-   const identity=blockerIdentity(b),rowKey=JSON.stringify([b.who,identity.key]);
+   const moved=b.who!=='jack'&&waitsOnJack(b.text),who=moved?'jack':b.who;
+   const identity=blockerIdentity(moved?{...b,text:whole(b.text)}:b),rowKey=JSON.stringify([who,identity.key]);
    if(identities.has(rowKey))continue;
    identities.add(rowKey);
-   const i=b.text.indexOf(':'),sp=i>0&&i<48&&!/\d/.test(b.text[i-1]);
-   const title=sp?b.text.slice(0,i):b.text,desc=sp?b.text.slice(i+1).trim().replace(/^./,ch=>ch.toUpperCase()):'';
-   const guide=(H.howto||[]).find(h=>b.text.toLowerCase().includes(h.match));
-   out.push({...identity,src:'ledger',who:b.who,carried:/\bcarried\b/i.test(b.text),title,desc,
-    chip:WHO[b.who][0]+(b.hint&&b.who==='jack'?' · '+b.hint:''),icon:'alert',wrap:true,full:b.text,
+   const full=whole(b.text),i=full.indexOf(':'),sp=i>0&&i<48&&!/\d/.test(full[i-1]);
+   const title=sp?full.slice(0,i):full,desc=sp?full.slice(i+1).trim().replace(/^./,ch=>ch.toUpperCase()):'';
+   const found=(H.howto||[]).find(h=>(!h.who||h.who===who)&&b.text.toLowerCase().includes(h.match));
+   const guide=found?.apps?{...found,desc:appsIn(b.text)||found.desc}:found;
+   out.push({...identity,src:'ledger',who,carried:/\bcarried\b/i.test(b.text),title,desc,
+    chip:WHO[who][0]+(b.hint&&b.who==='jack'?' · '+b.hint:''),icon:'alert',wrap:true,full,
     doc:'1-0NeNlO_XS-1eriou-Vb_-AhOkSfS-fiy6MThMTb_2s',
     ...(identity.quest?{steps:['Check headset comfort on Quest 3.', 'Reopen your saved layout and confirm the panels stay in place.']}:guide||{})});
   }
@@ -492,7 +508,12 @@ function setChecks(checks){
 }
 const validTime=at=>Number.isSafeInteger(at)&&at>0&&at<=Date.now();
 const isReceipt=c=>validTime(c?.at)||validTime(c?.rep);
-function nextUpdate(){return '7:10 AM'}
+// The next site update, from the refresh job's own schedule in the ledger.
+const isRefresh=t=>t.n==='Operations HQ site refresh';
+function nextUpdate(){
+ const jobs=L?L.areas.flatMap(a=>a.tasks).filter(isRefresh):[];
+ return jobs.length===1&&window.HQFreshness?.next?.(jobs[0].c,Date.now())||'7:10 AM';
+}
 let justChecked=false;
 function sortNeeds(all){
  const S=window.HQ_CHECKS?.items||{},C=getChecks(),mine=[],other=[],waiting=[];
@@ -552,7 +573,7 @@ function renderSummary(mine,c,total){
   const arc=`<circle cx="60" cy="60" r="53" pathLength="100" stroke="${colors[k]}" stroke-dasharray="${length-gap} ${100-length+gap}" stroke-dashoffset="${-offset}"/>`;
   offset+=length;return arc;
  }).join('');
- $('#tiles').innerHTML=`<button class="tally" data-queue><span>Needs you ${I('chev','sm')}</span><b>${mine.length}</b><small>Daily update · ${nextUpdate()} ET</small></button>
+ $('#tiles').innerHTML=`<button class="tally" data-queue><span>Needs you ${I('chev','sm')}</span><b>${mine.length}</b><small>Next update · ${nextUpdate()} ET</small></button>
   <div class="measure">
    <button class="ring" data-drill="all" aria-label="All ${total} ledger tasks">
     <svg viewBox="0 0 120 120" fill="none" stroke-width="11" aria-hidden="true">${arcs}</svg>
@@ -630,7 +651,7 @@ document.addEventListener('click',e=>{
  if(result){setTaskFilters(result,taskArea,taskSearch);return}
  if(clear!==undefined){setTaskFilters();$('#task-search').focus();return}
  if(area||drill){
-  if(t.closest('[data-failure]'))closeDetail();
+  if(t.closest('[data-failure]'))closeDetail(location.hash!=='#automations');
   setTaskFilters(drill||'all',area==='chatgpt'?'all':area||'all');
   show('automations');
   const panel=area==='chatgpt'?$('#g-chatgpt'):$('#task-finder');
@@ -645,7 +666,7 @@ function evidence(t){
  return '<dl class="proof">'+rows.map(([label,value])=>`<div><dt>${label}</dt><dd>${esc(value)}</dd></div>`).join('')+'</dl>';
 }
 function renderNotice(tasks,c,hardStale,coverage,marketDue,asof){
- const refresh=tasks.filter(t=>t.n==='Operations HQ site refresh');
+ const refresh=tasks.filter(isRefresh);
  const title=hardStale?'Stale ledger'+(coverage?' · Partial coverage':''):coverage?'Partial ledger':marketDue?'Later runs unconfirmed':'';
  const copy=[
   hardStale?'Earlier successes now show as unknown.':'',
@@ -660,7 +681,7 @@ function renderNotice(tasks,c,hardStale,coverage,marketDue,asof){
    <div class="coverage-body">
     <b>Snapshot · ${esc(asof)}</b>
     <p>${esc(copy)}</p>
-    <h3>Site refresh · daily 7:10 AM ET</h3>
+    <h3>Site refresh</h3>
     ${refresh.length===1?evidence(refresh[0]):'<p>No unique refresh record in this snapshot.</p>'}
     <p>Refresh only checks for a newer copy. This snapshot cannot confirm later runs.</p>
     ${links?`<div class="proof-links">${links}</div>`:''}
@@ -668,12 +689,18 @@ function renderNotice(tasks,c,hardStale,coverage,marketDue,asof){
  }
 }
 
+// A working copy of the source ledger. The clock changes what it proves, never the source.
+function snapshot(){
+ const copy=sourceLedger?JSON.parse(JSON.stringify(sourceLedger)):null;
+ reconcilePauses(copy);
+ return copy;
+}
 function renderStatus(){
+ renderNotesAge();
  // A refresh or clock change can invalidate the evidence in an open sheet.
  if($('#detail.show [data-failure]'))closeDetail();
  // Replay the source snapshot each time, without changing it when clocks advance.
- L=sourceLedger?JSON.parse(JSON.stringify(sourceLedger)):null;
- reconcilePauses(L);
+ L=snapshot();
  NEEDS=allNeeds();const {mine,other,waiting}=sortNeeds(NEEDS);
  $('#needs-jack').innerHTML=mine.length?queueRows(mine,'mine',3):`<div class="quiet">${!L?'Task ledger unavailable.':waiting.length?'All checked off.':'Nothing is waiting on you.'}</div>`;
  $('#needs-count').textContent=mine.length+' open';$('#needs-count').className='pill '+(mine.length?'amber':'teal');
@@ -692,16 +719,16 @@ function renderStatus(){
   $('#shelf-title').textContent='Task results unavailable';
   renderTasks();return;
  }
- const fresh = window.HQFreshness ? window.HQFreshness(Date.now(), L.asOfISO) : {missed:true,missedLabel:'',demote:[]};
- freshnessKey=JSON.stringify(fresh);
+ const fresh = window.HQFreshness ? window.HQFreshness(Date.now(), L.asOfISO, L.areas) : {missed:true,missedLabel:'',demote:[]};
+ freshnessKey=JSON.stringify([fresh,nextUpdate()]);
  const hardStale = fresh.missed || Date.now()-Date.parse(L.asOfISO)>26*36e5;
  const drop=new Set(fresh.demote);
  let marketDue=false;
  L.areas.forEach(a=>a.tasks.forEach(t=>{
-  const due=drop.has(t.n)||drop.has(t.n.split(/ [·—] /)[0]);
+  const due=drop.has(t);
   if(due)marketDue=true;
   const outdated=hardStale||due;
-  if(t.s==='ok'&&outdated)t.s='norec';
+  if(t.s==='ok'&&outdated){t.s='norec';if(due&&!hardStale)t.r='due again since this check'}
   if(outdated)t.v='no';
  }));
  const tasks=L.areas.flatMap(a=>a.tasks),c=count(tasks),tot=tasks.length,asof=fmtAsOf(L.asOfISO)||'unknown';
@@ -726,6 +753,11 @@ function renderStatus(){
 }
 
 function renderWatch(){$('#project-watch').innerHTML=projects.slice(0,6).map(p=>prow(p,'row')).join('')}
+// Project notes are written by hand, so Home says how old they are. Eastern days.
+function renderNotesAge(){
+ const today=new Date().toLocaleDateString('en-US',{timeZone:'America/New_York'}),days=Math.round((Date.parse(today)-Date.parse(H.projectsAsOf))/864e5);
+ $('#watch-age').textContent=Number.isFinite(days)?`Notes from ${H.projectsAsOf.replace(/, \d{4}$/,'')}, ${days<1?'today':days===1?'yesterday':days+' days ago'}`:'';
+}
 function renderGrid(){const v=projects.filter(p=>(filter==='all'||p.state===filter)&&`${p.id} ${p.name} ${p.summary} ${p.status}`.toLowerCase().includes(search));$('#projects-grid').innerHTML=v.map(p=>prow(p,'pcard')).join('');$('#projects-empty').hidden=v.length>0}
 function renderChatGPT(){const Ld=['M','T','W','T','F','S','S'],N=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];$('#task-list').innerHTML=H.chatgpt.map(t=>`<div class="task"><div class="task-top"><h3>${esc(t.n)}</h3><span class="task-time">${esc(t.time)}</span></div><div class="row-desc">${esc(t.sub)}</div><div class="week" role="img" aria-label="Runs ${t.days.map((d,i)=>d?N[i]:'').filter(Boolean).join(', ')} at ${esc(t.time)}">${t.days.map((d,i)=>`<span class="day${d?' on':''}">${Ld[i]}</span>`).join('')}</div></div>`).join('');$('#paused-list').innerHTML=H.chatgptPaused.map(esc).join(' · ')+'<p style="margin-top:8px">Run results for ChatGPT tasks are not visible here.</p>'}
 function renderStatic(){
@@ -736,9 +768,11 @@ function renderStatic(){
  $('#schedule-date').textContent+=' · '+H.chatgpt.length+' duties';
  $('#scheduler-audit').textContent=audit?`Recurring · ${audit.date} · ${audit.claude} Claude · ${audit.duet} Duet`:'';
  $('#milestones').innerHTML=H.milestones.map(m=>`<div class="event"><div class="event-track"><div class="event-node"></div><div class="event-line"></div></div><div class="event-body"><div class="event-title">${esc(m.title)}</div><div class="event-time">${esc(m.note)}</div></div></div>`).join('');$('#source-list').innerHTML=H.sources.map(([t,d,id])=>`<a class="row" href="${doc(id)}" target="_blank" rel="noopener noreferrer"><div class="glyph teal">${I('folder')}</div><div class="row-copy"><div class="row-title">${esc(t)}</div><div class="row-desc">${esc(d)}</div></div><div class="row-end">${I('link')}</div></a>`).join('')}
-function show(v,push){if(!Object.hasOwn(VIEWS,v))return;$$('.view').forEach(x=>x.classList.toggle('active',x.id==='view-'+v));$$('[data-view]').forEach(b=>{if(b.classList.contains('nav-item')||b.classList.contains('tab'))b.setAttribute('aria-current',b.dataset.view===v?'page':'false')});$('#crumb').textContent=VIEWS[v];document.title=VIEWS[v]+' · Operations HQ';const a=$('.view.active');if(a)a.scrollTop=0;window.scrollTo(0,0);if(push!==false){try{if(location.hash!=='#'+v)history.pushState(null,'','#'+v)}catch(e){}}}
-function openDetail(id,from){const p=projects.find(p=>p.id===id);if(!p)return;sheet('Handoff summary · '+(H.projectsAsOf||''),`<div class="glyph ${p.style}">${I(p.icon)}</div><h2>${esc(p.name)}</h2>${pill(p)}<p class="sub" style="margin:12px 0 18px;font-size:15px">${esc(p.summary)}</p><div class="block"><div class="block-label">Verified</div><div class="block-body">${esc(p.verified)}</div></div><div class="block"><div class="block-label">Next</div><div class="block-body">${esc(p.next)}</div></div><div class="block"><div class="block-label">Freshness</div><div class="block-body" style="color:var(--muted)">Notes checked ${esc(H.projectsAsOf)}. This project summary is updated by hand.</div></div><div class="detail-actions"><a class="button primary" href="${doc(p.doc)}" rel="noopener noreferrer" target="_blank">Open handoff ${I('link','sm')}</a><button class="button" data-detail-close>Close</button></div>`,from)}
-function sheet(label,html,from){lastFocus=from||document.activeElement;$('#detail-label').textContent=label;$('#detail-content').innerHTML=html;const d=$('#detail');$('.app').inert=true;$('.bottom-nav').inert=true;d.inert=false;d.classList.add('show');d.scrollTop=0;$('#backdrop').classList.add('show');$('#detail-close').focus()}
+function show(v,push){if(!Object.hasOwn(VIEWS,v))return;$$('.view').forEach(x=>x.classList.toggle('active',x.id==='view-'+v));$$('[data-view]').forEach(b=>{if(b.classList.contains('nav-item')||b.classList.contains('tab'))b.setAttribute('aria-current',b.dataset.view===v?'page':'false')});$('#crumb').textContent=VIEWS[v];document.title=VIEWS[v]+' · Operations HQ';const a=$('.view.active');if(a)a.scrollTop=0;window.scrollTo(0,0);if(push!==false){try{if(location.hash!=='#'+v)history[onCard()?'replaceState':'pushState'](null,'','#'+v)}catch(e){}}}
+function openDetail(id,from){const p=projects.find(p=>p.id===id);if(!p)return;sheet('Handoff summary · '+(H.projectsAsOf||''),`<div class="glyph ${p.style}">${I(p.icon)}</div><h2>${esc(p.name)}</h2>${pill(p)}<p class="sub" style="margin:12px 0 18px;font-size:15px">${esc(p.summary)}</p>${p.app?`<a class="button primary detail-app" href="${esc(H.A+p.app)}" target="_blank" rel="noopener noreferrer">Open the app ${I('link','sm')}</a>`:''}<div class="block"><div class="block-label">Verified</div><div class="block-body">${esc(p.verified)}</div></div><div class="block"><div class="block-label">Next</div><div class="block-body">${esc(p.next)}</div></div><div class="block"><div class="block-label">Freshness</div><div class="block-body" style="color:var(--muted)">Notes checked ${esc(H.projectsAsOf)}. This project summary is updated by hand.</div></div><div class="detail-actions"><a class="button${p.app?'':' primary'}" href="${doc(p.doc)}" rel="noopener noreferrer" target="_blank">Open handoff ${I('link','sm')}</a><button class="button" data-detail-close>Close</button></div>`,from)}
+// An open card is one Back step of its own: Back closes it and leaves the page under it as it was.
+const onCard=()=>!!history.state?.card;
+function sheet(label,html,from){try{if(!onCard())history.pushState({card:1},'')}catch(e){}lastFocus=from||document.activeElement;$('#detail-label').textContent=label;$('#detail-content').innerHTML=html;const d=$('#detail');$('.app').inert=true;$('.bottom-nav').inert=true;d.inert=false;d.classList.add('show');d.scrollTop=0;$('#backdrop').classList.add('show');$('#detail-close').focus()}
 function openFailure(n,from){
  const context=[fmtAsOf(L.asOfISO), L.partial?'Partial ledger':'',
   window.HQFreshness?.(Date.now(),L.asOfISO)?.missed?'Stale ledger':''].filter(Boolean).join(' · ');
@@ -751,8 +785,9 @@ function openFailure(n,from){
   <div class="detail-actions"><button class="button primary" data-proof-filter="fail">View all failures</button>
   <button class="button" data-detail-close>Close</button></div></div>`,from);
 }
-function openNeed(i,from){const n=NEEDS[i];if(!n)return;if(n.failed)return openFailure(n,from);const w=WHO[n.who]||WHO.third,mine=n.who==='jack',steps=n.steps||[];sheet(mine?'Needs you':'In motion',`<div class="glyph ${mine?'orange':''}">${I(n.icon||'alert')}</div><h2>${esc(n.title)}</h2><span class="pill ${w[1]}">${esc(n.chip||w[0])}</span><div class="block" style="margin-top:16px"><div class="block-label">${mine?'What to do':'Your part'}</div>${steps.length?`<ol class="steps-list">${steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:`<div class="block-body">${mine?'No steps recorded yet. Ask Claude what is needed.':'Nothing. '+esc(w[0])+'.'}</div>`}</div>${(n.why||n.full||n.desc)?`<div class="block"><div class="block-label">Why</div><div class="block-body" style="color:var(--muted)">${esc(n.why||n.full||n.desc)}${n.full&&n.full.length>=170?'…':''}</div></div>`:''}${n.rep?`<div class="block"><div class="block-label">Rechecked ${esc(fmtAsOf(new Date(n.rep).toISOString())||'')}</div><div class="block-body" style="color:var(--bad)">Still open${n.repNote?': '+esc(n.repNote):'.'}</div></div>`:''}${mine&&n.key?`<div class="block"><div class="block-body" style="color:var(--muted);font-size:13px">${n.verify?.test?'Your check stays on this device. New evidence can trigger a follow-up.':'Your check stays on this device. Repeating this report will not reopen it. You can undo it under Checked off.'}</div></div>`:''}<div class="detail-actions">${mine&&n.key?`<button class="button primary" data-check="${i}">${I('check','sm')} I did this</button>`:''}${n.doc?`<a class="button" href="${doc(n.doc)}" rel="noopener noreferrer" target="_blank">Source doc ${I('link','sm')}</a>`:''}${mine&&n.key?'':'<button class="button primary" data-detail-close>Close</button>'}</div>`,from)}
-function closeDetail(){const d=$('#detail');if(!d.classList.contains('show'))return;d.classList.remove('show');$('#backdrop').classList.remove('show');d.inert=true;$('.app').inert=false;$('.bottom-nav').inert=false;if(lastFocus&&document.contains(lastFocus))lastFocus.focus();lastFocus=null}
+function openNeed(i,from){const n=NEEDS[i];if(!n)return;if(n.failed)return openFailure(n,from);const w=WHO[n.who]||WHO.third,mine=n.who==='jack',steps=n.steps||[];sheet(mine?'Needs you':'In motion',`<div class="glyph ${mine?'orange':''}">${I(n.icon||'alert')}</div><h2>${esc(n.title)}</h2><span class="pill ${w[1]}">${esc(n.chip||w[0])}</span><div class="block" style="margin-top:16px"><div class="block-label">${mine?'What to do':'Your part'}</div>${steps.length?`<ol class="steps-list">${steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:`<div class="block-body">${mine?'No steps recorded yet. Ask Claude what is needed.':'Nothing. '+esc(w[0])+'.'}</div>`}</div>${(n.why||n.full||n.desc)?`<div class="block"><div class="block-label">Why</div><div class="block-body" style="color:var(--muted)">${esc(n.why||n.full||n.desc)}</div></div>`:''}${n.rep?`<div class="block"><div class="block-label">Rechecked ${esc(fmtAsOf(new Date(n.rep).toISOString())||'')}</div><div class="block-body" style="color:var(--bad)">Still open${n.repNote?': '+esc(n.repNote):'.'}</div></div>`:''}${mine&&n.key?`<div class="block"><div class="block-body" style="color:var(--muted);font-size:13px">${n.verify?.test?'Your check stays on this device. New evidence can trigger a follow-up.':'Your check stays on this device. Repeating this report will not reopen it. You can undo it under Checked off.'}</div></div>`:''}<div class="detail-actions">${mine&&n.key?`<button class="button primary" data-check="${i}">${I('check','sm')} I did this</button>`:''}${n.doc?`<a class="button" href="${doc(n.doc)}" rel="noopener noreferrer" target="_blank">Source doc ${I('link','sm')}</a>`:''}${mine&&n.key?'':'<button class="button primary" data-detail-close>Close</button>'}</div>`,from)}
+// leaving: the caller opens another page next, which takes over the card's step (see show).
+function closeDetail(leaving){const d=$('#detail');if(!d.classList.contains('show'))return;if(onCard()&&leaving!==true)history.back();d.classList.remove('show');$('#backdrop').classList.remove('show');d.inert=true;$('.app').inert=false;$('.bottom-nav').inert=false;if(lastFocus&&document.contains(lastFocus))lastFocus.focus();lastFocus=null}
 document.addEventListener('click',e=>{const t=e.target;const ck=t.closest('[data-check]');
  if(ck){
   const n=NEEDS[+ck.dataset.check];
@@ -778,6 +813,8 @@ window.addEventListener('storage',e=>{
 });
 $('#project-search').addEventListener('input',e=>{search=e.target.value.toLowerCase().trim();renderGrid()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail()});
+window.addEventListener('popstate',()=>{if(!onCard())closeDetail()});
+if(onCard())history.back(); // Reloaded with a card open. The card is gone, so its step goes too.
 window.addEventListener('hashchange',()=>{closeDetail();show(location.hash.slice(1)||'overview',false)});
 
 // task status: loaded fresh on every open, and again when the app is reopened after 15+ minutes
@@ -851,12 +888,12 @@ window.addEventListener('resize',applyFold);
 if(window.visualViewport)visualViewport.addEventListener('resize',applyFold);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;applyFold();if(Date.now()-ledgerAt>9e5)loadLedger();else if(sourceLedger&&!$('#detail').classList.contains('show'))renderStatus()});
 
-renderWatch();renderGrid();renderChatGPT();renderStatic();applyFold();loadLedger();
+renderWatch();renderNotesAge();renderGrid();renderChatGPT();renderStatic();applyFold();loadLedger();
 // A ledger can cross a cutoff while the dashboard stays open.
 let freshnessKey='';
 setInterval(()=>{
  if(document.hidden||loading||!sourceLedger||!window.HQFreshness||$('#detail').classList.contains('show'))return;
- const key=JSON.stringify(window.HQFreshness(Date.now(),sourceLedger.asOfISO));
+ const now=snapshot(),key=JSON.stringify([window.HQFreshness(Date.now(),now.asOfISO,now.areas),nextUpdate()]);
  if(freshnessKey!==key)renderStatus();
 },30000);
 const initial=location.hash.slice(1);if(VIEWS[initial])show(initial,false);

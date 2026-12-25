@@ -6,6 +6,8 @@ window.HQ_DATA = {
   projectsAsOf: 'Dec 16, 2026',
   chatgptAsOf: 'Dec 17, 2026',
   D: 'https://docs.google.com/document/d/',
+  // The real apps. A project's `app` is its plain address under this one, never a personal link.
+  A: 'https://mcdermottj639.github.io/',
 
   // Hand-kept actions need a stable key. An 'ack' check is final on this device.
   // For verifiable actions use {test, github, branch, doc} so the refresh can check them.
@@ -27,6 +29,13 @@ window.HQ_DATA = {
 
   // Match the specific ledger records, never a whole app. Keep the original text in full.
   howto: [
+    {
+      // `who`: only when the line waits on Jack. `apps`: the apps it names become the line under the title,
+      // and `desc` is only the fallback.
+      match:'open draft prs', who:'jack', apps:true,
+      title:'App updates wait for your yes', desc:'Draft updates are open for review.',
+      steps:['Open your Operations HQ chat with Claude and say "show me what\'s ready".', 'Say yes to the ones you want. Nothing goes live without it.']
+    },
     {
       match:'the card vault lab, the sports hub lab and the caddie hq lab nightly runs all failed with usage limit reached',
       title:'Three app labs hit a usage limit', desc:'Card Vault, Sports Hub and Caddie HQ missed a run.',
@@ -114,7 +123,7 @@ window.HQ_DATA = {
       summary:'Larger type and controls on the market wall.',
       verified:'The Dec 16 Pages deployment includes version 2.3.9. Screen stability still needs a headset check.',
       next:'On Quest 3, start in Investments. Check for blinking when you point at a stock, then test room changes and saved layouts.',
-      doc:'1UzDnCYdfewDrW94IsQerpXogbk6QaHho6lElgtYtJ-s'
+      doc:'1UzDnCYdfewDrW94IsQerpXogbk6QaHho6lElgtYtJ-s', app:'Oculus/'
     },
     {
       id:'operations', name:'Operations HQ', icon:'activity', style:'orange', state:'inprogress', status:'Partial read', badge:'blue',
@@ -128,35 +137,35 @@ window.HQ_DATA = {
       summary:'Overview opens first. Feed checks continue.',
       verified:'The Dec 16 handoff confirms the Overview release. The team is checking Apex, Agentic and SEC updates separately.',
       next:'Compare each feed timestamp with its expected update before relying on the dashboard.',
-      doc:'1tRDoWPVmd8HhEV7-rqPoqG1cYe7Yp9lAXAasEMos5xw'
+      doc:'1tRDoWPVmd8HhEV7-rqPoqG1cYe7Yp9lAXAasEMos5xw', app:'portfolio-dashboard/'
     },
     {
       id:'sports', name:'Sports Hub', icon:'basket', style:'teal', state:'inprogress', status:'Widget check', badge:'blue',
       summary:'The picks feed did not load at the last check.',
       verified:'The college basketball model is in the main app code. The Dec 16 handoff reports a missing widget file at 7:23 AM ET.',
       next:'Confirm the picks file loads and has current data before checking the phone widget.',
-      doc:'1Ayh9Sfaff1hXQ2aVK4vreLPpdrHqoZSHebPrJLk79lo'
+      doc:'1Ayh9Sfaff1hXQ2aVK4vreLPpdrHqoZSHebPrJLk79lo', app:'Sports-Hub/'
     },
     {
       id:'ebay', name:'Card Vault / eBay', icon:'card', style:'orange', state:'inprogress', status:'Widget check', badge:'blue',
       summary:'The gallery shipped. The widget feed needs a check.',
       verified:'The Dec 16 handoff confirms the v77 gallery and comparison view. At 7:23 AM ET the widget file returned a missing-page error.',
       next:'Verify the published widget file before testing the Home Screen view.',
-      doc:'1Qpg8aLmv-BR1tKX554_JXNegompKGVeRunsJsXxzNSo'
+      doc:'1Qpg8aLmv-BR1tKX554_JXNegompKGVeRunsJsXxzNSo', app:'Ebay/'
     },
     {
       id:'golf', name:'Caddie HQ', icon:'golf', style:'lime', state:'verified', status:'Feed verified', badge:'teal',
       summary:'The widget feed loaded at the published address.',
       verified:'The Dec 16 handoff confirms the summary loaded at 7:23 AM ET using a capital G in Golf.',
       next:'Check that the installed widget shows the same summary on the phone.',
-      doc:'10TzWts8Im5hGWAcYKpHSUhuiOwJYrUii2g2TLiZtShc'
+      doc:'10TzWts8Im5hGWAcYKpHSUhuiOwJYrUii2g2TLiZtShc', app:'Golf/'
     },
     {
       id:'cfp', name:'CFP Study Lab', icon:'book', style:'orange', state:'verified', status:'Deployed', badge:'teal',
       summary:'The v2.120.4 deployment passed on retry.',
       verified:'GitHub Pages completed the Dec 15 deployment. Device search and saved-question sync need separate checks.',
       next:'Try a pasted question and look for it in saved questions.',
-      doc:'1WblUV8msgtOKysVg7SFZAjLIXJObKurv1EaJEEkzW0U'
+      doc:'1WblUV8msgtOKysVg7SFZAjLIXJObKurv1EaJEEkzW0U', app:'CFP-Study-Lab/'
     },
     {
       id:'survivor', name:'Family Survivor', icon:'checks', style:'teal', state:'verified', status:'Deployed', badge:'teal',
