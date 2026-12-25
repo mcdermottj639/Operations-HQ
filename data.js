@@ -134,10 +134,10 @@ window.HQ_DATA = {
       doc:'1-0NeNlO_XS-1eriou-Vb_-AhOkSfS-fiy6MThMTb_2s'
     },
     {
-      id:'portfolio', name:'Portfolio & Apex', icon:'chart', style:'lime', state:'inprogress', status:'v340 live', badge:'teal',
+      id:'portfolio', name:'Portfolio & Apex', icon:'chart', style:'lime', state:'inprogress', status:'Updated Dec 24', badge:'teal',
       summary:'Opens on a weak signal. Each card shows its own date.',
-      verified:'Version 340 went live on Dec 24 at 9:19 PM ET. Not seen on a real iPhone.',
-      next:'Two drafts wait for your yes: the Apex warnings and a smaller data file.',
+      verified:'Version 341 went live on Dec 24 at 10:31 PM ET, and 342 was approved that night. Not seen on a real iPhone.',
+      next:'The smaller data file is planned for Sunday evening, Dec 27. New numbers should then show sooner on a weak signal.',
       doc:'1tRDoWPVmd8HhEV7-rqPoqG1cYe7Yp9lAXAasEMos5xw', app:'portfolio-dashboard/'
     },
     {
@@ -155,10 +155,10 @@ window.HQ_DATA = {
       doc:'1Qpg8aLmv-BR1tKX554_JXNegompKGVeRunsJsXxzNSo', app:'Ebay/'
     },
     {
-      id:'golf', name:'Caddie HQ', icon:'golf', style:'lime', state:'inprogress', status:'v323 live', badge:'teal',
-      summary:'Back works in Today. Opens faster on a weak signal.',
-      verified:'Version 323 went live on Dec 24 at 8:56 PM ET. Not seen on a real iPhone.',
-      next:'A fix for a signal that connects but hangs waits for your yes. The phone widget still needs a check.',
+      id:'golf', name:'Caddie HQ', icon:'golf', style:'lime', state:'inprogress', status:'v324 live', badge:'teal',
+      summary:'Opens even when your signal hangs. Back works in Today.',
+      verified:'Version 324 went live on Dec 24 at 10:22 PM ET. Not seen on a real iPhone.',
+      next:'Check that the widget on your phone shows the same summary.',
       doc:'10TzWts8Im5hGWAcYKpHSUhuiOwJYrUii2g2TLiZtShc', app:'Golf/'
     },
     {
