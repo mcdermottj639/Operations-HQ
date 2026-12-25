@@ -59,7 +59,8 @@ example.blockers=[{who:'jack',text:'Review the latest draft'}];
   assert.match(await val('#task-list'),/Improve Spatial HQ11:00 AM/);
   assert.match(await val('#task-list'),/Improve Links12:00 PM/);
   assert.match(await val('#schedule-date'),/Dec 17, 2026 · ET · 15 duties/);
-  assert.match(await val('.tally'),/7:10 AM/);
+  // Morning or evening depends on the snapshot this runs on. due.browser.cjs checks which one.
+  assert.match(await val('.tally'),/Next update · 7:10 [AP]M ET/);
   assert.equal(await at('#projects-grid [data-open]').count(),+await val('#count-projects'));
   assert.equal(await at('#needs-jack [data-need]').filter({hasText:'8bf65ea'}).count(),0);
   for(const [width,height] of [[320,690],[320,620],[390,844],[466,677],[677,466],[768,840],[960,676],[1280,800]]){

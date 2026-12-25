@@ -30,6 +30,13 @@ window.HQ_DATA = {
   // Match the specific ledger records, never a whole app. Keep the original text in full.
   howto: [
     {
+      // `who`: only when the line waits on Jack. `apps`: the apps it names become the line under the title,
+      // and `desc` is only the fallback.
+      match:'open draft prs', who:'jack', apps:true,
+      title:'App updates wait for your yes', desc:'Draft updates are open for review.',
+      steps:['Open your Operations HQ chat with Claude and say "show me what\'s ready".', 'Say yes to the ones you want. Nothing goes live without it.']
+    },
+    {
       match:'the card vault lab, the sports hub lab and the caddie hq lab nightly runs all failed with usage limit reached',
       title:'Three app labs hit a usage limit', desc:'Card Vault, Sports Hub and Caddie HQ missed a run.',
       steps:['Check whether the next scheduled runs finished.', 'If a lab still has no report, flag that app for review before requesting a retry.']
